@@ -99,7 +99,8 @@ public class DatabaseCommonsRelatedResourceResolver implements RelatedResourceRe
         // Cited is a neighbourhood, not a full catalogue; never substitute other IDs for a missing target.
         String html = pages.get("https://ngdc.cncb.ac.cn/databasecommons/database/id/" + id);
         var table = Pattern.compile("(?is)<table\\b[^>]*\\bid\\s*=\\s*['\"]pubTable['\"][^>]*>(.*?)</table>").matcher(html);
-        if (!table.find()) throw new IllegalStateException("Database Commons详情缺少Publications表，dbId=" + id);
+        // 部分资源没有 Publications 区域，按无关联文献继续；HTTP 请求失败仍由 pages.get 向上传递。
+        if (!table.find()) return new RelatedResourceData(List.of(), json.createArrayNode());
         var pmids = new LinkedHashSet<String>();
         var links = Pattern.compile("(?i)(?:https?:)?//(?:www\\.)?ncbi\\.nlm\\.nih\\.gov/pubmed/([1-9][0-9]{5,11})|(?:https?:)?//pubmed\\.ncbi\\.nlm\\.nih\\.gov/([1-9][0-9]{5,11})").matcher(table.group(1));
         while (links.find()) pmids.add(links.group(1) == null ? links.group(2) : links.group(1));

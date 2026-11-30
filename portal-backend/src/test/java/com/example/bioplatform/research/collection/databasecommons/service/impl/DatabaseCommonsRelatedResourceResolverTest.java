@@ -75,6 +75,35 @@ class DatabaseCommonsRelatedResourceResolverTest {
         assertThrows(IllegalStateException.class, () -> resolver.findRelatedPublications("614", null));
     }
 
+    @Test void missingPublicationsTableSkipsResource9278WithoutDiscoveringUnrelatedLinks() throws Exception {
+        var pages = new Pages("[]");
+        pages.page = "<html><body><h1>Database details</h1>"
+                + "<a href='https://pubmed.ncbi.nlm.nih.gov/21071426/'>Other page link</a></body></html>";
+        var resolver = new DatabaseCommonsRelatedResourceResolver(json, pages);
+        var result = resolver.findRelatedPublications("DBC009278", null);
+        assertTrue(result.pmids().isEmpty());
+        assertTrue(result.grants().isEmpty());
+        assertTrue(result.publicationRecords().isEmpty());
+        assertEquals(2, pages.requests.size());
+        var strategy = new CncbBanksDiscoveryStrategy(new RelatedResourceResolverFactory(List.of(resolver)), pages, json);
+        var found = strategy.discover(new RelationDiscoveryInput("DATABASECOMMONS", "PMID", "41359036", "41359036",
+                "[{\"db\":\"Database Commons\",\"accession\":\"DBC009278\",\"link\":\"https://ngdc.cncb.ac.cn/databasecommons/database/id/9278\"}]",
+                null, false), () -> {});
+        assertTrue(found.pmids().isEmpty());
+    }
+
+    @Test void detailRequestFailureStillPropagates() {
+        var pages = new Pages("[]") {
+            @Override public String get(String url) {
+                if (url.contains("/database/id/")) throw new IllegalStateException("HTTP 429");
+                return super.get(url);
+            }
+        };
+        var resolver = new DatabaseCommonsRelatedResourceResolver(json, pages);
+        var error = assertThrows(IllegalStateException.class, () -> resolver.findRelatedPublications("9278", null));
+        assertEquals("HTTP 429", error.getMessage());
+    }
+
     @Test void aResponseWarmsTheIdIndexWithoutMixingLists() throws Exception {
         var pages = new Pages("[{\"dbId\":1802,\"publicationList\":[{\"pmid\":\"41359036\"}]},{\"dbId\":614,\"publicationList\":[{\"pmid\":\"21071426\"}]}]");
         var resolver = new DatabaseCommonsRelatedResourceResolver(json, pages);

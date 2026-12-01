@@ -65,6 +65,37 @@ class MissingRelatedPublicationTest {
         } finally {service.shutdown();}
     }
 
+    @Test void exhaustedHttpRetriesMarkFailureButContinueWithTheNextRoot() throws Exception {
+        when(discovery.discover(any(),any()))
+                .thenThrow(new RelationRequestException("request timed out after 3 attempts", new IOException("timeout")))
+                .thenReturn(new RelationDiscoveryResult("CNCB_BANKS", Map.of(), List.of(), json.createArrayNode()));
+        var service = service();
+        try {
+            ReflectionTestUtils.invokeMethod(service,"runJob",8L,false,true,1000,0L);
+            verify(mapper).failQueue(1L,"request timed out after 3 attempts");
+            verify(mapper).markQueueRunning(2L);
+            verify(mapper).finishQueue(2L,"EMPTY");
+            verify(mapper).finishJob(eq(8L),eq("FAILED"),contains("1条请求失败"));
+            verify(mapper,never()).deactivateUnseenRelations(anyString(),anyString(),eq("41359036"),anyLong());
+            verifyNoInteractions(store);
+        } finally {service.shutdown();}
+    }
+
+    @Test void childTimeoutKeepsRootRetryableAndDoesNotBlockNextRoot() throws Exception {
+        when(discovery.discover(any(),any()))
+                .thenReturn(new RelationDiscoveryResult("CNCB_BANKS",Map.of("25431773","https://example.org"),List.of(),json.createArrayNode()))
+                .thenReturn(new RelationDiscoveryResult("CNCB_BANKS",Map.of(),List.of(),json.createArrayNode()));
+        when(details.read("25431773")).thenThrow(new RelationRequestException("child timeout",new IOException("timeout")));
+        var service = service();
+        try {
+            ReflectionTestUtils.invokeMethod(service,"runJob",8L,false,true,1000,0L);
+            verify(mapper).failQueue(1L,"child timeout");
+            verify(mapper).finishQueue(2L,"EMPTY");
+            verify(mapper,never()).deactivateUnseenRelations(anyString(),anyString(),eq("41359036"),anyLong());
+            verifyNoInteractions(store);
+        } finally {service.shutdown();}
+    }
+
     @Test void missingRootRefreshIsSkippedWithoutDeletingStoredDataOrBlockingTheNextRoot() throws Exception {
         when(details.read("41359036")).thenThrow(new PublicationNotFoundException("41359036"));
         when(details.read("39530327")).thenReturn(json.readTree("{\"pmid\":\"39530327\",\"title\":\"Valid\"}"));

@@ -25,7 +25,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
- * 单文献刷新及单层关联发现实现；只处理根队列，明确无数据跳过，服务异常保留断点。
+ * 单文献刷新及单层关联发现实现；无数据跳过，上游请求重试耗尽后标记当前根节点失败并继续。
  * <p>只有人工调用start/resume才会运行；队列和visited均持久化，应用重启不会丢失进度。</p>
  */
 @Service
@@ -256,10 +256,12 @@ public class PublicationRelationCollectionServiceImpl implements PublicationRela
             mapper.recoverRunningQueue(jobId);
             mapper.finishDescendantQueue(jobId);
             int processedThisRun = 0;
+            int failedThisRun = 0;
             while (!stopRequested.get()) {
                 RelationQueueNode node = mapper.findNextPending(jobId);
                 if (node == null) {
-                    mapper.finishJob(jobId, "SUCCESS", null);
+                    mapper.finishJob(jobId, failedThisRun == 0 ? "SUCCESS" : "FAILED",
+                            failedThisRun == 0 ? null : "本轮队列已处理完，仍有" + failedThisRun + "条请求失败，可续传补采失败项");
                     return;
                 }
                 if (processedThisRun >= maxPublications) {
@@ -275,13 +277,26 @@ public class PublicationRelationCollectionServiceImpl implements PublicationRela
                     updateRelationStatus(requireJob(jobId).databaseCode(), node.identifierType(), node.identifierValue(), "COMPLETED", e.getMessage());
                     mapper.incrementJob(jobId, 1, 0, 0);
                     processedThisRun++;
+                } catch (com.example.bioplatform.research.collection.common.service.relation.RelationRequestException e) {
+                    // HTTP层已用尽重试：保留失败根节点和已写入数据，继续其他根节点，不清理旧关联。
+                    String error = abbreviate(e.getMessage(), 1000);
+                    mapper.failQueue(node.id(), error);
+                    updateRelationStatus(requireJob(jobId).databaseCode(), node.identifierType(), node.identifierValue(), "FAILED", error);
+                    mapper.incrementJob(jobId, 1, 0, 0);
+                    processedThisRun++;
+                    failedThisRun++;
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    mapper.finishQueue(node.id(), "PENDING");
+                    mapper.finishJob(jobId, "STOPPED", "采集已停止，当前节点保留待续传");
+                    return;
                 } catch (Exception e) {
                     String error = abbreviate(rootMessage(e), 1000);
                     mapper.failQueue(node.id(), error);
                     updateRelationStatus(requireJob(jobId).databaseCode(), node.identifierType(), node.identifierValue(), "FAILED", error);
                     mapper.incrementJob(jobId, 1, 0, 0);
                     mapper.finishJob(jobId, "FAILED", error);
-                    return; // 接口故障或限流立即停止，避免逐条请求同一失败上游。
+                    return; // 数据库、业务及解析错误仍停止整批，避免继续写入不一致数据。
                 }
             }
             mapper.finishJob(jobId, "STOPPED", "人工请求停止");

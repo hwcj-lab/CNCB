@@ -130,6 +130,7 @@ public class DatabaseCommonsRelatedResourceResolver implements RelatedResourceRe
 
     /**
      * 规范化数字资源ID并去掉前导零；无效编号返回空而不猜测其他资源。
+     *
      * @param value 待校验、转换或合并的值
      * @return 按上述规则计算或读取的String结果
      */

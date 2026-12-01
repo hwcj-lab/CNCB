@@ -52,16 +52,43 @@ class MissingRelatedPublicationTest {
         } finally {service.shutdown();}
     }
 
-    @Test void networkErrorStillStopsBeforeTheNextRootAndKeepsTheFailedNodeRetryable() throws Exception {
+    @Test void upstreamErrorIsRecordedAndTheNextRootStillCompletes() throws Exception {
         when(discovery.discover(any(),any())).thenReturn(new RelationDiscoveryResult("CNCB_BANKS",Map.of("25431773","https://example.org"),List.of(),json.createArrayNode()));
-        when(details.read("25431773")).thenThrow(new IOException("HTTP 429"));
+        when(details.read("25431773")).thenThrow(new IOException("OpenLB code 500"))
+                .thenReturn(json.readTree("{\"pmid\":\"25431773\",\"title\":\"Recovered\"}"));
         var service=service();
         try {
             ReflectionTestUtils.invokeMethod(service,"runJob",8L,false,true,1000,0L);
-            verify(mapper).failQueue(1L,"HTTP 429");
-            verify(mapper).finishJob(8L,"FAILED","HTTP 429");
+            verify(mapper).failQueue(1L,"OpenLB code 500");
+            verify(mapper).updatePublicationRelationStatus("GENBASE","PMID","41359036","FAILED","OpenLB code 500");
+            verify(mapper).finishJob(eq(8L),eq("FAILED"),contains("1条请求失败"));
+            verify(mapper).markQueueRunning(2L);
+            verify(mapper).finishQueue(2L,"SUCCESS");
+            verify(store).write(eq("GENBASE"),anyList());
+        } finally {service.shutdown();}
+    }
+
+    @Test void invalidSingleResponseIsRecordedButDatabaseFailureStillStops() throws Exception {
+        when(discovery.discover(any(),any()))
+                .thenThrow(new IllegalStateException("响应结构异常"))
+                .thenReturn(new RelationDiscoveryResult("CNCB_BANKS",Map.of(),List.of(),json.createArrayNode()));
+        var service = service();
+        try {
+            ReflectionTestUtils.invokeMethod(service,"runJob",8L,false,true,1000,0L);
+            verify(mapper).failQueue(1L,"响应结构异常");
+            verify(mapper).finishQueue(2L,"EMPTY");
+        } finally {service.shutdown();}
+    }
+
+    @Test void persistenceFailureStopsBeforeConsumingAnotherRoot() throws Exception {
+        when(discovery.discover(any(),any()))
+                .thenThrow(new org.springframework.dao.DataAccessResourceFailureException("数据库连接失败"));
+        var service = service();
+        try {
+            ReflectionTestUtils.invokeMethod(service,"runJob",8L,false,true,1000,0L);
+            verify(mapper).failQueue(1L,"数据库连接失败");
+            verify(mapper).finishJob(8L,"FAILED","数据库连接失败");
             verify(mapper,never()).markQueueRunning(2L);
-            verifyNoInteractions(store);
         } finally {service.shutdown();}
     }
 

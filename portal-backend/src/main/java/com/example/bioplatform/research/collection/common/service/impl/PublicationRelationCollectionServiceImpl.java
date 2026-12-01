@@ -25,7 +25,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
- * 单文献刷新及单层关联发现实现；无数据跳过，上游请求重试耗尽后标记当前根节点失败并继续。
+ * 单文献刷新及单层关联发现实现；无数据跳过，单条采集异常记录失败后继续，数据库异常保留断点。
  * <p>只有人工调用start/resume才会运行；队列和visited均持久化，应用重启不会丢失进度。</p>
  */
 @Service
@@ -277,26 +277,23 @@ public class PublicationRelationCollectionServiceImpl implements PublicationRela
                     updateRelationStatus(requireJob(jobId).databaseCode(), node.identifierType(), node.identifierValue(), "COMPLETED", e.getMessage());
                     mapper.incrementJob(jobId, 1, 0, 0);
                     processedThisRun++;
-                } catch (com.example.bioplatform.research.collection.common.service.relation.RelationRequestException e) {
-                    // HTTP层已用尽重试：保留失败根节点和已写入数据，继续其他根节点，不清理旧关联。
-                    String error = abbreviate(e.getMessage(), 1000);
-                    mapper.failQueue(node.id(), error);
-                    updateRelationStatus(requireJob(jobId).databaseCode(), node.identifierType(), node.identifierValue(), "FAILED", error);
-                    mapper.incrementJob(jobId, 1, 0, 0);
-                    processedThisRun++;
-                    failedThisRun++;
                 } catch (InterruptedException e) {
                     Thread.currentThread().interrupt();
                     mapper.finishQueue(node.id(), "PENDING");
                     mapper.finishJob(jobId, "STOPPED", "采集已停止，当前节点保留待续传");
                     return;
                 } catch (Exception e) {
-                    String error = abbreviate(rootMessage(e), 1000);
+                    // 包括HTTP失败、OpenLB业务错误码及单条响应解析异常；保留失败原因，之后可resume补采。
+                    String error = abbreviate(e.getMessage() == null ? rootMessage(e) : e.getMessage(), 1000);
                     mapper.failQueue(node.id(), error);
                     updateRelationStatus(requireJob(jobId).databaseCode(), node.identifierType(), node.identifierValue(), "FAILED", error);
                     mapper.incrementJob(jobId, 1, 0, 0);
-                    mapper.finishJob(jobId, "FAILED", error);
-                    return; // 数据库、业务及解析错误仍停止整批，避免继续写入不一致数据。
+                    if (isPersistenceFailure(e)) {
+                        mapper.finishJob(jobId, "FAILED", error);
+                        return; // 数据库写入无法可靠完成时不再消费下一条。
+                    }
+                    processedThisRun++;
+                    failedThisRun++;
                 }
             }
             mapper.finishJob(jobId, "STOPPED", "人工请求停止");
@@ -306,6 +303,16 @@ public class PublicationRelationCollectionServiceImpl implements PublicationRela
             running.set(false);
             activeJobId = null;
         }
+    }
+
+    /** 数据库存储/事务错误不能当作上游坏记录跳过，同时检查包装异常的原因链。 */
+    private static boolean isPersistenceFailure(Throwable error) {
+        for (Throwable cause = error; cause != null; cause = cause.getCause()) {
+            if (cause instanceof org.springframework.dao.DataAccessException
+                    || cause instanceof java.sql.SQLException
+                    || cause instanceof org.springframework.transaction.TransactionException) return true;
+        }
+        return false;
     }
 
     /**

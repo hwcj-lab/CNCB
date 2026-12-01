@@ -37,7 +37,7 @@ public class OpenLbPublicationDetailsClient {
     public JsonNode read(String pmid) throws Exception {
         var root = json.readTree(pages.get(endpoint + pmid));
         if (!"200".equals(root.path("code").asText()))
-            throw new IOException("OpenLB code " + root.path("code").asText());
+            throw new IOException("OpenLB code " + root.path("code").asText() + "，PMID=" + pmid);
         var records = root.path("result").path("data");
         if (!records.isArray()) throw new IOException("OpenLB响应结构异常：result.data不是数组");
         for (JsonNode candidate : records)

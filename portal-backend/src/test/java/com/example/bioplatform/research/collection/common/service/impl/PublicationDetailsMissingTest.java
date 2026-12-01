@@ -20,6 +20,13 @@ class PublicationDetailsMissingTest {
     private void emptyOpenLb() throws Exception {
         when(pages.get("https://fixture/25431773")).thenReturn("{\"code\":200,\"result\":{\"data\":[]}}");
     }
+    @Test void openLbBusinessErrorRetainsCodeAndPmidForFailureRecord() throws Exception {
+        when(pages.get(anyString())).thenReturn("{\"code\":500,\"message\":\"服务异常\"}");
+        var error=assertThrows(IOException.class,()->client().read("25431773"));
+        assertTrue(error.getMessage().contains("OpenLB code 500"));
+        assertTrue(error.getMessage().contains("25431773"));
+        assertFalse(error instanceof PublicationNotFoundException);
+    }
     @Test void onlyValidEmptyResponsesProduceTheSkippableException() throws Exception {
         emptyOpenLb();
         when(pages.get(contains("efetch.fcgi"))).thenReturn("<PubmedArticleSet/>");

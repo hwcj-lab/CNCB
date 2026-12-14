@@ -1,0 +1,9 @@
+%% 原生PPT图形的可维护逻辑源，不作为PPT截图素材
+flowchart LR
+  job["research_relation_crawl_job<br>PK id<br>database_code / status / 安全预算"]
+  q["research_relation_crawl_queue<br>PK id / FK job_id<br>identifier_type + identifier_value<br>UNIQUE(job_id,类型,值)"]
+  rel["research_publication_relation<br>PK id<br>database_code + 左右类型和值<br>relation_type / evidence_url<br>active / last_seen_run_id"]
+  pub[("当前来源 *_publication<br>PMID / DOI / 业务键<br>primary标记 / relation_status")]
+  job -->|物理1:N| q
+  q -->|逻辑：发现与保存| rel
+  rel -->|逻辑：两端标识| pub

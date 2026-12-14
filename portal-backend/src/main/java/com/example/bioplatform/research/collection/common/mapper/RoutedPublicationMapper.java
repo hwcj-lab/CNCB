@@ -11,6 +11,8 @@ import java.util.List;
  */
 @Mapper
 public interface RoutedPublicationMapper {
+    /** 按已校验来源表内的稳定业务键定位文献，支持无PMID的原生来源文献。 */
+    List<SourcePublicationRecord> sourceKeys(@Param("table") String table, @Param("keys") List<String> keys);
     /**
      * 查询本方法指定的记录；涉及${table}表。动态表标识只能来自服务端白名单。
      * SQL定义见 RoutedPublicationMapper.xml 中同名语句。

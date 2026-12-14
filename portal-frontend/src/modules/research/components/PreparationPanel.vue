@@ -1,10 +1,9 @@
 <script setup>
-import { ref, onMounted, onBeforeUnmount } from "vue";
+import { ref, onMounted } from "vue";
 import { ElMessage, ElMessageBox } from "element-plus";
 import request from "../../../shared/api/request";
 const emit = defineEmits(["status"]);
 const state = ref(null), error = ref(""), selected = ref([]), busy = ref(false);
-let timer;
 async function refresh() {
   try {
     state.value = await request.get("/research-preparation/status");
@@ -24,8 +23,7 @@ async function action(name) {
   } catch (e) { if (e !== "cancel" && e !== "close") ElMessage.error(e.message || "操作失败"); }
   finally { busy.value = false; }
 }
-onMounted(() => { refresh(); timer = window.setInterval(refresh, 3000); });
-onBeforeUnmount(() => window.clearInterval(timer));
+onMounted(refresh);
 </script>
 <template>
   <section class="preparation-panel" aria-label="统计数据整理">

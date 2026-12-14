@@ -1,0 +1,13 @@
+%% 原生PPT图形的可维护逻辑源，不作为PPT截图素材
+flowchart LR
+  in["OpenLB PMID任务<br>各来源独立列表"]
+  source[("*_publication<br>原始文献与来源事实")]
+  relation["公共关联工厂<br>单层发现与本库判断"]
+  prep["PreparationService<br>本地批次解析 / 版本整理"]
+  members[("prepared_document<br>五类成员与identity桥接")]
+  snap["PreparedSnapshotService<br>TOTAL / 分库快照"]
+  in --> source
+  source --> relation
+  source --> prep
+  prep --> members
+  members --> snap

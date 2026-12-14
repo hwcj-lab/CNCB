@@ -1,0 +1,14 @@
+%% 原生PPT图形的可维护逻辑源，不作为PPT截图素材
+flowchart LR
+  t[("openlb_pmid_task<br>PENDING PMID")]
+  q["collectOne()<br>查询OpenLB详情"]
+  d{"cncbBanks<br>有已配置目标？"}
+  r["route()<br>按来源分批写入"]
+  f[("openlb_publication<br>空/未知路由暂存")]
+  s["同批事务<br>同步整合、确认任务"]
+  t --> q
+  q --> d
+  d -->|是| r
+  d -->|空或未知| f
+  r --> s
+  f --> s

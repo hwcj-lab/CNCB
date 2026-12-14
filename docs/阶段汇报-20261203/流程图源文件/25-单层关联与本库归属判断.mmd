@@ -1,0 +1,13 @@
+%% 原生PPT图形的可维护逻辑源，不作为PPT截图素材
+flowchart LR
+  a["当前来源A主文献<br>读取资源出版列表"]
+  self{"当前文献？"}
+  member{"目标属于A？<br>主记录或<br>明确来源归属"}
+  skip["跳过自身<br>不创建自关联"]
+  local["A库保存目标<br>primary_flag=1"]
+  foreign["A库保留关联目标<br>非本库，不自动分流其他库"]
+  a --> self
+  self -->|是| skip
+  self -->|否| member
+  member -->|是| local
+  member -->|否或未确认| foreign

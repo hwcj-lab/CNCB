@@ -1,0 +1,413 @@
+{
+  "info": {
+    "name": "任务二 · OMIX / GVM / BioSample 主采集与公共关联（2026-12-03）",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "先执行database/task2-native-sources-20261203.sql并部署后端。按场景手动调用，不要整集合运行，包含停止、恢复、重建等互斥操作。顺序：主采集→公共关联→已有数据整理→快照。GVM/BioSample按用户确认收项目全部出版物；OMIX匹配当前文章。"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8080"
+    },
+    {
+      "key": "relationJobId",
+      "value": "替换为实际ID"
+    }
+  ],
+  "item": [
+    {
+      "name": "OMIX 主采集（独立来源）",
+      "item": [
+        {
+          "name": "1 开始 / 续传（先跑一页）",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/collection/omix/jobs/start",
+            "description": "首次或SUCCESS后新建作业；FAILED/STOPPED/PAUSED续传，并重试失败项。maxPages=1处理一页后PAUSED，0不限页；原任务页大小冻结。",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pageSize\": 50,\n  \"minDelayMs\": 800,\n  \"maxAttempts\": 3,\n  \"maxPages\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "2 查看状态",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/collection/omix/status",
+            "description": "查看下一未提交页、扫描量、当前记录，以及RECORD线索/PUBLICATION文献按状态计数；尝试量不是新增论文量。"
+          }
+        },
+        {
+          "name": "按需：安全停止",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/collection/omix/jobs/stop",
+            "description": "仅停止当前来源。保留已提交游标与队列。"
+          }
+        },
+        {
+          "name": "按需：放弃游标新建扫描",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/collection/omix/jobs/restart",
+            "description": "保留旧任务和历史文献，重新扫描。不能与同来源RUNNING并行；OMIX列表缓存丢失时用此接口。",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pageSize\": 50,\n  \"minDelayMs\": 800,\n  \"maxAttempts\": 3,\n  \"maxPages\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "按需：恢复旧进程遗留状态",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/collection/omix/jobs/recover",
+            "description": "先确认旧进程已退出；恢复RUNNING为STOPPED，不自动启动。不能抢占其他仍在运行的实例。"
+          }
+        },
+        {
+          "name": "查看文献对应的全部资源编号",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/collection/omix/publication-resources?key=PMID:33257699&page=1&size=50",
+            "description": "替换key为该来源实际文献键，分页查看OMIX/GVM/SAMC编号及项目关系。示例PMID仅供替换，不保证各库均有。"
+          }
+        }
+      ]
+    },
+    {
+      "name": "GVM 主采集（独立来源）",
+      "item": [
+        {
+          "name": "1 开始 / 续传（先跑一页）",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/collection/gvm/jobs/start",
+            "description": "首次或SUCCESS后新建作业；FAILED/STOPPED/PAUSED续传，并重试失败项。maxPages=1处理一页后PAUSED，0不限页；原任务页大小冻结。",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pageSize\": 50,\n  \"minDelayMs\": 800,\n  \"maxAttempts\": 3,\n  \"maxPages\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "2 查看状态",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/collection/gvm/status",
+            "description": "查看下一未提交页、扫描量、当前记录，以及RECORD线索/PUBLICATION文献按状态计数；尝试量不是新增论文量。"
+          }
+        },
+        {
+          "name": "按需：安全停止",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/collection/gvm/jobs/stop",
+            "description": "仅停止当前来源。保留已提交游标与队列。"
+          }
+        },
+        {
+          "name": "按需：放弃游标新建扫描",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/collection/gvm/jobs/restart",
+            "description": "保留旧任务和历史文献，重新扫描。不能与同来源RUNNING并行；OMIX列表缓存丢失时用此接口。",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pageSize\": 50,\n  \"minDelayMs\": 800,\n  \"maxAttempts\": 3,\n  \"maxPages\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "按需：恢复旧进程遗留状态",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/collection/gvm/jobs/recover",
+            "description": "先确认旧进程已退出；恢复RUNNING为STOPPED，不自动启动。不能抢占其他仍在运行的实例。"
+          }
+        },
+        {
+          "name": "查看文献对应的全部资源编号",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/collection/gvm/publication-resources?key=PMID:33257699&page=1&size=50",
+            "description": "替换key为该来源实际文献键，分页查看OMIX/GVM/SAMC编号及项目关系。示例PMID仅供替换，不保证各库均有。"
+          }
+        }
+      ]
+    },
+    {
+      "name": "BioSample 主采集（独立来源）",
+      "item": [
+        {
+          "name": "1 开始 / 续传（先跑一页）",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/collection/biosample/jobs/start",
+            "description": "首次或SUCCESS后新建作业；FAILED/STOPPED/PAUSED续传，并重试失败项。maxPages=1处理一页后PAUSED，0不限页；原任务页大小冻结。",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pageSize\": 50,\n  \"minDelayMs\": 800,\n  \"maxAttempts\": 3,\n  \"maxPages\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "2 查看状态",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/collection/biosample/status",
+            "description": "查看下一未提交页、扫描量、当前记录，以及RECORD线索/PUBLICATION文献按状态计数；尝试量不是新增论文量。"
+          }
+        },
+        {
+          "name": "按需：安全停止",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/collection/biosample/jobs/stop",
+            "description": "仅停止当前来源。保留已提交游标与队列。"
+          }
+        },
+        {
+          "name": "按需：放弃游标新建扫描",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/collection/biosample/jobs/restart",
+            "description": "保留旧任务和历史文献，重新扫描。不能与同来源RUNNING并行；OMIX列表缓存丢失时用此接口。",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pageSize\": 50,\n  \"minDelayMs\": 800,\n  \"maxAttempts\": 3,\n  \"maxPages\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "按需：恢复旧进程遗留状态",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/collection/biosample/jobs/recover",
+            "description": "先确认旧进程已退出；恢复RUNNING为STOPPED，不自动启动。不能抢占其他仍在运行的实例。"
+          }
+        },
+        {
+          "name": "查看文献对应的全部资源编号",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/collection/biosample/publication-resources?key=PMID:33257699&page=1&size=50",
+            "description": "替换key为该来源实际文献键，分页查看OMIX/GVM/SAMC编号及项目关系。示例PMID仅供替换，不保证各库均有。"
+          }
+        }
+      ]
+    },
+    {
+      "name": "公共关联采集（输入数据库编码由工厂分流）",
+      "item": [
+        {
+          "name": "OMIX 批量关联",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/collection/publication-relations/jobs/start-pending-batch",
+            "description": "主文献采集后执行；已有项目优先直读BioProject出版列表，排除自己，一层结束，仅写当前数据库。",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"databaseCode\": \"OMIX\",\n  \"batchSize\": 100,\n  \"includeFailed\": false,\n  \"maxPublications\": 1000,\n  \"requestDelayMs\": 800\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "GVM 批量关联",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/collection/publication-relations/jobs/start-pending-batch",
+            "description": "主文献采集后执行；已有项目优先直读BioProject出版列表，排除自己，一层结束，仅写当前数据库。",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"databaseCode\": \"GVM\",\n  \"batchSize\": 100,\n  \"includeFailed\": false,\n  \"maxPublications\": 1000,\n  \"requestDelayMs\": 800\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "BIOSAMPLE 批量关联",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/collection/publication-relations/jobs/start-pending-batch",
+            "description": "主文献采集后执行；已有项目优先直读BioProject出版列表，排除自己，一层结束，仅写当前数据库。",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"databaseCode\": \"BIOSAMPLE\",\n  \"batchSize\": 100,\n  \"includeFailed\": false,\n  \"maxPublications\": 1000,\n  \"requestDelayMs\": 800\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "OMIX 单篇关联示例",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/collection/publication-relations/jobs/start",
+            "description": "使用已存在主文献PMID。无PMID可以改identifiers为doi或sourceKey；不要把资源编号当成单篇论文唯一值。",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"databaseCode\": \"OMIX\",\n  \"identifiers\": {\n    \"pmid\": \"33257699\"\n  },\n  \"refreshPublication\": false,\n  \"refreshRelations\": true,\n  \"maxPublications\": 100,\n  \"requestDelayMs\": 800\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "关联状态",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/collection/publication-relations/jobs/status?jobId={{relationJobId}}",
+            "description": "relationJobId换成启动返回的关联任务ID。"
+          }
+        },
+        {
+          "name": "按需：继续失败/停止关联任务",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/collection/publication-relations/jobs/{{relationJobId}}/resume",
+            "description": "沿用公共任务续传机制，不重新提交已成功项。"
+          }
+        },
+        {
+          "name": "按需：停止关联任务",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/collection/publication-relations/jobs/stop",
+            "description": "只作用于公共关联作业，与主采集停止地址不同。"
+          }
+        },
+        {
+          "name": "查看双向关联",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/collection/publication-relations/publications?databaseCode=OMIX&identifierType=PMID&identifier=33257699&page=1&size=20",
+            "description": "按库及文献标识查看双向关系；切换到实际来源与文献。"
+          }
+        }
+      ]
+    }
+  ]
+}

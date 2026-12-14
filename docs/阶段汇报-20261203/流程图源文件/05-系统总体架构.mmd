@@ -1,0 +1,14 @@
+%% 原生PPT图形的可维护逻辑源，不作为PPT截图素材
+flowchart LR
+  ui["Vue 页面<br>资源推荐 / 科研分析"]
+  api["Spring MVC 控制器<br>统一响应与参数校验"]
+  cat["catalog<br>目录、标签、工具关系"]
+  res["research<br>采集 / 整理 / 统计"]
+  db[("MySQL 8.0.18<br>目录表、来源表、整理与快照表")]
+  ext["外部公开数据<br>CNCB各库、OpenLB<br>PubMed"]
+  ui --> api
+  api --> cat
+  api --> res
+  cat --> db
+  res --> db
+  ext --> res

@@ -1,0 +1,12 @@
+%% 原生PPT图形的可维护逻辑源，不作为PPT截图素材
+flowchart LR
+  job["research_preparation_job<br>PK id = revision<br>status / source_codes_json"]
+  doc["research_prepared_document<br>valid_from ≤ revision < valid_until<br>按有效区间读取来源事实"]
+  cfg["research_prepared_snapshot<br>PK snapshot_id<br>preparation_revision<br>source_names_json / topic_scopes_json"]
+  snap["research_stat_snapshot<br>PK id / UNIQUE version_no<br>status / includeRelated<br>includeResources / 覆盖量"]
+  dim["research_stat_dimension<br>PK id / snapshot_id<br>scope_code / dimension_type<br>dimension_key / publication_count"]
+  job -->|逻辑：修订绑定| cfg
+  cfg -->|snapshot_id 1:1| snap
+  snap -->|1:N| dim
+  job -->|逻辑：版本区间| doc
+  doc -->|按范围聚合| dim

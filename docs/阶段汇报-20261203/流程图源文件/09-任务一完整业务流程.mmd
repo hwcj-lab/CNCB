@@ -1,0 +1,13 @@
+%% 原生PPT图形的可维护逻辑源，不作为PPT截图素材
+flowchart LR
+  0["用户打开推荐页<br>输入关键词"]
+  1["DatabaseController<br>recommendations()"]
+  2["CatalogServiceImpl<br>查询可见目录"]
+  3["批量查询<br>类型关系与工具"]
+  4["按类型分组<br>追加OTHER"]
+  5["Vue展示数据库<br>工具及官方外链"]
+  0 --> 1
+  1 --> 2
+  2 --> 3
+  3 --> 4
+  4 --> 5

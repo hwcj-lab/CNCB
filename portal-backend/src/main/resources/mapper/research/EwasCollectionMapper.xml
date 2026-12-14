@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.bioplatform.research.collection.ewas.mapper.EwasCollectionMapper">
+    <!-- EWAS独立任务，与其他来源任务表隔离。 -->
+    <select id="latest" resultType="com.example.bioplatform.research.collection.ewas.model.EwasCollectionJob">
+        SELECT * FROM ewas_collection_job ORDER BY id DESC LIMIT 1
+    </select>
+    <select id="job" resultType="com.example.bioplatform.research.collection.ewas.model.EwasCollectionJob">
+        SELECT * FROM ewas_collection_job WHERE id=#{id}
+    </select>
+    <!-- 页大小在作业创建时冻结；列表内容与游标同步提交。 -->
+    <insert id="create" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO ewas_collection_job(status,phase,page_size) VALUES('RUNNING','LIST',#{pageSize})
+    </insert>
+    <update id="resume">
+        UPDATE ewas_collection_job SET status='RUNNING',last_error=NULL,completed_time=NULL
+        WHERE id=#{id} AND status IN ('STOPPED','FAILED')
+    </update>
+    <update id="recover">
+        UPDATE ewas_collection_job SET status='STOPPED',last_error='进程退出后人工恢复',completed_time=NOW()
+        WHERE status='RUNNING'
+    </update>
+    <update id="retryFailed">
+        UPDATE ewas_collection_task SET status='PENDING',last_error=NULL WHERE job_id=#{jobId} AND status='FAILED'
+    </update>
+    <!-- 两个入口以(job_id,pmid)唯一，原文由Java合并后批量写入。 -->
+    <select id="tasks" resultType="com.example.bioplatform.research.collection.ewas.model.EwasPublicationTask">
+        SELECT * FROM ewas_collection_task WHERE job_id=#{jobId} AND pmid IN
+        <foreach collection="pmids" item="p" open="(" close=")" separator=",">#{p}</foreach>
+    </select>
+    <insert id="queue">
+        INSERT INTO ewas_collection_task(job_id,pmid,seed_json,status) VALUES
+        <foreach collection="rows" item="r" separator=",">(#{r.jobId},#{r.pmid},#{r.seedJson},'PENDING')</foreach>
+        ON DUPLICATE KEY UPDATE seed_json=VALUES(seed_json)
+    </insert>
+    <update id="checkpoint">
+        UPDATE ewas_collection_job SET dataset_index=#{dataset},next_offset=#{offset},last_page_hash=#{hash},
+        phase=CASE WHEN #{dataset}&gt;=2 THEN 'ENRICH' ELSE 'LIST' END,rows_scanned=rows_scanned+#{scanned},rows_skipped=rows_skipped+#{skipped}
+        WHERE id=#{id}
+    </update>
+    <select id="next" resultType="com.example.bioplatform.research.collection.ewas.model.EwasPublicationTask">
+        SELECT * FROM ewas_collection_task WHERE job_id=#{jobId} AND status='PENDING' ORDER BY id LIMIT 1
+    </select>
+    <!-- 写入前锁定当前来源元数据，合并而不覆盖已有作者基金。 -->
+    <select id="lockPublication" resultType="com.example.bioplatform.research.collection.common.dto.PublicationEnrichmentWrite">
+        SELECT pmid,doi,title,pub_year,journal_title,authors_json,affiliation_info,grants_json,
+        keyword_list,mesh_headings_json,cncb_banks_json,abstract_text,raw_payload FROM ewas_publication WHERE pmid=#{pmid} FOR UPDATE
+    </select>
+    <!-- 页面提供主记录归属，固定is_primary=1；绝不按cncbBanks再分流或创建关联关系。 -->
+    <insert id="writePublication">
+        INSERT INTO ewas_publication(pmid,doi,title,abstract_text,pub_year,journal_title,source_url,
+        authors_json,affiliation_info,keyword_list,mesh_headings_json,grants_json,cncb_banks_json,raw_payload,
+        is_primary,is_related,source_hash,fetched_at)
+        VALUES(#{pmid},#{doi},#{title},#{abstractText},#{pubYear},#{journalTitle},
+        CONCAT('https://pubmed.ncbi.nlm.nih.gov/',#{pmid},'/'),#{authorsJson},#{affiliationInfo},#{keywordList},
+        #{meshHeadingsJson},#{grantsJson},#{cncbBanksJson},#{rawPayload},1,0,#{sourceHash},NOW())
+        ON DUPLICATE KEY UPDATE
+        update_time=CASE WHEN source_hash IS NULL OR source_hash&lt;&gt;VALUES(source_hash) OR is_primary=0 THEN NOW() ELSE update_time END,
+        is_primary=1,
+        doi=COALESCE(VALUES(doi),doi),title=COALESCE(VALUES(title),title),abstract_text=COALESCE(VALUES(abstract_text),abstract_text),
+        pub_year=COALESCE(VALUES(pub_year),pub_year),journal_title=COALESCE(VALUES(journal_title),journal_title),
+        authors_json=VALUES(authors_json),affiliation_info=COALESCE(VALUES(affiliation_info),affiliation_info),
+        keyword_list=COALESCE(VALUES(keyword_list),keyword_list),mesh_headings_json=COALESCE(VALUES(mesh_headings_json),mesh_headings_json),
+        grants_json=VALUES(grants_json),cncb_banks_json=VALUES(cncb_banks_json),raw_payload=VALUES(raw_payload),
+        source_hash=VALUES(source_hash),fetched_at=NOW()
+    </insert>
+    <update id="finishTask">
+        UPDATE ewas_collection_task SET status=#{status},last_error=#{error},attempt_count=attempt_count+1,
+        completed_time=NOW() WHERE id=#{id}
+    </update>
+    <update id="progress">
+        UPDATE ewas_collection_job SET metadata_processed=metadata_processed+1 WHERE id=#{id}
+    </update>
+    <select id="counts" resultType="map">
+        SELECT status,COUNT(*) count FROM ewas_collection_task WHERE job_id=#{jobId} GROUP BY status
+    </select>
+    <select id="failedCount" resultType="long">
+        SELECT COUNT(*) FROM ewas_collection_task WHERE job_id=#{jobId} AND status='FAILED'
+    </select>
+    <update id="finish">
+        UPDATE ewas_collection_job SET status=#{status},last_error=#{error},
+        phase=CASE WHEN #{status}='SUCCESS' THEN 'COMPLETE' ELSE phase END,completed_time=NOW() WHERE id=#{id}
+    </update>
+</mapper>

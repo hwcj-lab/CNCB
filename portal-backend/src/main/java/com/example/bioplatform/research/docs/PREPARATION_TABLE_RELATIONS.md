@@ -103,6 +103,9 @@ erDiagram
 
 ## 字段注释SQL
 
+- 2026-12-07现有库补注释：`database/task2-field-comments-20261207.sql`。按当前安装的真实字段定义生成，覆盖整理文献、五维成员、身份桥接、快照输入配置及采集状态等缺失或不清晰的注释。仅修改COMMENT，执行时保留类型、默认值、生成列表达式和索引，不执行旧表删除迁移。
+- `CREATE TABLE IF NOT EXISTS`不会更新已存在表的注释；已有库需要执行对应的补注释ALTER脚本，之后在Navicat重新加载表结构。
+
 - 新建库：`database/task2-preparation-20261126.sql`，10张表、113个字段均带中文注释。
 - 已有库：`database/task2-preparation-comments-20261126.sql`，只修改已有字段/表注释，不回填数据；可重复执行。必须先具备现有整理表及增量字段。
 - 原增量结构升级：`database/task2-preparation-incremental-20261126.sql`也已补注释；已有字段不要重复执行ADD COLUMN。

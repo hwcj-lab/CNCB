@@ -1,10 +1,22 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.example.bioplatform.research.collection.common.mapper.RoutedPublicationMapper">
+    <!-- 仅新接入三个原生来源使用可空PMID的稳定业务键；其他来源保留原PMID规则。 -->
+    <sql id="recordKey"><choose><when test="table == 'omix_publication' or table == 'gvm_publication' or table == 'biosample_publication'">COALESCE(native_record_key,CONCAT('PMID:',pmid))</when><otherwise>CONCAT('PMID:',pmid)</otherwise></choose></sql>
+    <sql id="nativeContext"><choose><when test="table == 'omix_publication' or table == 'gvm_publication' or table == 'biosample_publication'">bioproject_accession,native_accession resource_accession,</when><otherwise>NULL bioproject_accession,NULL resource_accession,</otherwise></choose></sql>
+    <!-- 仅接收服务端来源注册表的表名；空键集合不得展开成全表查询。 -->
+    <select id="sourceKeys" resultType="com.example.bioplatform.research.collection.common.dto.SourcePublicationRecord">
+        SELECT id source_row_id,<include refid="recordKey"/> source_record_key,
+        <include refid="nativeContext"/>source_url,pmid,doi,title,pub_year,journal_title,authors_json,affiliation_info,grants_json,keyword_list,mesh_headings_json,cncb_banks_json,is_primary primary_flag
+        FROM ${table} WHERE
+        <choose><when test="keys != null and keys.size() > 0">
+            <include refid="recordKey"/> IN <foreach collection="keys" item="key" open="(" close=")" separator=",">#{key}</foreach>
+        </when><otherwise>1=0</otherwise></choose>
+    </select>
     <!-- 查询本方法指定的记录；涉及${table}表。动态表标识只能来自服务端白名单。 -->
     <select id="page" resultType="com.example.bioplatform.research.collection.common.dto.SourcePublicationRecord">
-        SELECT id source_row_id,CONCAT('PMID:',pmid)
-        source_record_key,source_url,pmid,doi,title,pub_year,journal_title,authors_json,affiliation_info,grants_json,keyword_list,mesh_headings_json,cncb_banks_json,is_primary
+        SELECT id source_row_id,<include refid="recordKey"/>
+        source_record_key,<include refid="nativeContext"/>source_url,pmid,doi,title,pub_year,journal_title,authors_json,affiliation_info,grants_json,keyword_list,mesh_headings_json,cncb_banks_json,is_primary
         primary_flag FROM ${table} WHERE id&gt;#{after} AND (is_primary=1 OR #{related}=TRUE) ORDER BY id LIMIT #{size}
     </select>
     <!-- 查询本方法指定的记录；涉及${table}表。动态表标识只能来自服务端白名单。 -->
@@ -18,8 +30,8 @@
     <!-- 查询本方法指定的记录；涉及${table}表。动态表标识只能来自服务端白名单。 -->
     <select id="identifiers"
             resultType="com.example.bioplatform.research.collection.common.dto.SourcePublicationRecord">
-        SELECT id source_row_id,CONCAT('PMID:',pmid)
-        source_record_key,source_url,pmid,doi,title,pub_year,journal_title,authors_json,affiliation_info,grants_json,keyword_list,mesh_headings_json,cncb_banks_json,is_primary
+        SELECT id source_row_id,<include refid="recordKey"/>
+        source_record_key,<include refid="nativeContext"/>source_url,pmid,doi,title,pub_year,journal_title,authors_json,affiliation_info,grants_json,keyword_list,mesh_headings_json,cncb_banks_json,is_primary
         primary_flag FROM ${table} WHERE 1=0
         <if test='pmids.size()>0'>OR pmid IN
             <foreach collection='pmids' item='v' open='(' close=')' separator=','>#{v}</foreach>
@@ -31,8 +43,8 @@
     <!-- 查询本方法指定的记录；涉及${table}表。动态表标识只能来自服务端白名单。 -->
     <select id="changedPage" resultType="com.example.bioplatform.research.collection.common.dto.SourcePublicationRecord">
 
-        SELECT update_time source_updated_time, id source_row_id,CONCAT('PMID:',pmid)
-        source_record_key,source_url,pmid,doi,title,pub_year,journal_title,authors_json,affiliation_info,grants_json,keyword_list,mesh_headings_json,cncb_banks_json,is_primary
+        SELECT update_time source_updated_time, id source_row_id,<include refid="recordKey"/>
+        source_record_key,<include refid="nativeContext"/>source_url,pmid,doi,title,pub_year,journal_title,authors_json,affiliation_info,grants_json,keyword_list,mesh_headings_json,cncb_banks_json,is_primary
         primary_flag FROM ${table}
  WHERE (is_primary=1 OR #{related}=TRUE) AND update_time &lt; #{until}
  AND (update_time &gt; #{time} OR (update_time=#{time} AND id &gt; #{after}))

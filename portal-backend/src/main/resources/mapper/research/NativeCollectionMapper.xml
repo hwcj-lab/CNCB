@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.bioplatform.research.collection.common.nativecollection.mapper.NativeCollectionMapper">
+    <!-- 固定表名白名单，客户端不能提供SQL标识符。 -->
+    <sql id="sourceTable"><choose><when test="code=='OMIX'">omix_publication</when><when test="code=='GVM'">gvm_publication</when><when test="code=='BIOSAMPLE'">biosample_publication</when><otherwise>invalid_native_source</otherwise></choose></sql>
+    <select id="latest" resultType="com.example.bioplatform.research.collection.common.nativecollection.model.NativeCollectionJob">
+        SELECT * FROM research_native_collection_job WHERE source_code=#{code} ORDER BY id DESC LIMIT 1
+    </select>
+    <select id="job" resultType="com.example.bioplatform.research.collection.common.nativecollection.model.NativeCollectionJob">SELECT * FROM research_native_collection_job WHERE id=#{id}</select>
+    <insert id="create" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO research_native_collection_job(source_code,status,page_size,cache_file) VALUES(#{sourceCode},'RUNNING',#{pageSize},#{cacheFile})
+    </insert>
+    <update id="resume">UPDATE research_native_collection_job SET status='RUNNING',last_error=NULL,completed_time=NULL WHERE id=#{id} AND status IN ('FAILED','STOPPED','PAUSED')</update>
+    <update id="recover">UPDATE research_native_collection_job SET status='STOPPED',last_error='进程退出后人工恢复',completed_time=NOW() WHERE source_code=#{code} AND status='RUNNING'</update>
+    <update id="retryRecords">UPDATE research_native_record_task SET status='PENDING',last_error=NULL WHERE job_id=#{jobId} AND status='FAILED'</update>
+    <update id="retryPapers">UPDATE research_native_paper_task SET status='PENDING',last_error=NULL WHERE job_id=#{jobId} AND status='FAILED'</update>
+    <delete id="clearFailedProjects">DELETE FROM research_native_project_cache WHERE job_id=#{jobId} AND last_error IS NOT NULL</delete>
+    <!-- 本页入队及next_page在服务事务中一同提交；重复页重试不重复入队。 -->
+    <insert id="records">INSERT INTO research_native_record_task(job_id,record_hash,seed_json,status) VALUES
+        <foreach collection="rows" item="r" separator=",">(#{r.jobId},#{r.recordHash},#{r.seedJson},'PENDING')</foreach>
+        ON DUPLICATE KEY UPDATE seed_json=VALUES(seed_json)
+    </insert>
+    <update id="checkpoint">UPDATE research_native_collection_job SET next_page=#{next},list_complete=#{complete},last_page_hash=#{hash},rows_scanned=rows_scanned+#{size} WHERE id=#{id}</update>
+    <select id="pendingRecords" resultType="com.example.bioplatform.research.collection.common.nativecollection.model.NativeRecordTask">
+        SELECT * FROM research_native_record_task WHERE job_id=#{jobId} AND status='PENDING' ORDER BY id LIMIT #{limit}
+    </select>
+    <update id="finishRecord">UPDATE research_native_record_task SET status=#{status},last_error=#{error},attempt_count=attempt_count+1,completed_time=NOW() WHERE id=#{id}</update>
+    <update id="recordProgress">UPDATE research_native_collection_job SET records_processed=records_processed+1 WHERE id=#{id}</update>
+    <!-- 同项目百万样本共享一份作业缓存；失败项在resume时清理后再请求。 -->
+    <select id="project" resultType="com.example.bioplatform.research.collection.common.nativecollection.model.NativeProjectCache">
+        SELECT payload,last_error FROM research_native_project_cache WHERE job_id=#{jobId} AND accession=#{accession}
+    </select>
+    <insert id="saveProject">INSERT INTO research_native_project_cache(job_id,accession,payload,last_error) VALUES(#{jobId},#{accession},#{payload},#{error})
+        ON DUPLICATE KEY UPDATE payload=VALUES(payload),last_error=VALUES(last_error)
+    </insert>
+    <select id="paper" resultType="com.example.bioplatform.research.collection.common.nativecollection.model.NativePaperTask">SELECT * FROM research_native_paper_task WHERE job_id=#{jobId} AND publication_key=#{key}</select>
+    <insert id="queuePaper">INSERT INTO research_native_paper_task(job_id,publication_key,seed_json,content_hash,status) VALUES(#{jobId},#{publicationKey},#{seedJson},#{contentHash},'PENDING')
+        ON DUPLICATE KEY UPDATE status=CASE WHEN content_hash&lt;&gt;VALUES(content_hash) THEN 'PENDING' ELSE status END,
+        seed_json=VALUES(seed_json),content_hash=VALUES(content_hash)
+    </insert>
+    <select id="nextPaper" resultType="com.example.bioplatform.research.collection.common.nativecollection.model.NativePaperTask">
+        SELECT * FROM research_native_paper_task WHERE job_id=#{jobId} AND status='PENDING' ORDER BY id LIMIT 1
+    </select>
+    <update id="finishPaper">UPDATE research_native_paper_task SET status=#{status},metadata_json=#{metadata},last_error=#{error},attempt_count=attempt_count+1,completed_time=NOW() WHERE id=#{id}</update>
+    <update id="paperProgress">UPDATE research_native_collection_job SET publications_processed=publications_processed+1 WHERE id=#{id}</update>
+    <!-- 资源编号独立落关系表，避免每篇文献重复保存海量SAMC清单。 -->
+    <insert id="resources">INSERT INTO research_native_publication_resource(source_code,publication_key,pmid,resource_accession,bioproject_accessions) VALUES
+        <foreach collection="accessions" item="a" separator=",">(#{code},#{key},#{pmid},#{a},#{projects})</foreach>
+        ON DUPLICATE KEY UPDATE pmid=COALESCE(VALUES(pmid),pmid),bioproject_accessions=VALUES(bioproject_accessions)
+    </insert>
+    <select id="publicationResources" resultType="map">SELECT resource_accession,bioproject_accessions FROM research_native_publication_resource
+        WHERE source_code=#{code} AND publication_key=#{key} ORDER BY resource_accession LIMIT #{limit} OFFSET #{offset}
+    </select>
+    <sql id="paperWhere">native_record_key=#{key} OR (#{pmid} IS NOT NULL AND pmid=#{pmid})</sql>
+    <select id="lockPaper" resultType="com.example.bioplatform.research.collection.common.dto.PublicationEnrichmentWrite">
+        SELECT id,pmid,doi,title,pub_year,journal_title,abstract_text,authors_json,affiliation_info,grants_json,cncb_banks_json,keyword_list,mesh_headings_json,raw_payload
+        FROM <include refid="sourceTable"/> WHERE <include refid="paperWhere"/> LIMIT 1 FOR UPDATE
+    </select>
+    <select id="paperContext" resultType="map">SELECT native_accession,bioproject_accession FROM <include refid="sourceTable"/> WHERE <include refid="paperWhere"/> LIMIT 1</select>
+    <!-- 来源页面确认主记录归属；不判断cncbBanks，也不更新其他库或关联边。 -->
+    <insert id="writePaper">
+        INSERT INTO <include refid="sourceTable"/>(id,native_record_key,native_accession,bioproject_accession,pmid,doi,title,pub_year,journal_title,
+        abstract_text,source_url,authors_json,affiliation_info,grants_json,cncb_banks_json,keyword_list,mesh_headings_json,raw_payload,is_primary,is_related,source_hash,fetched_at)
+        VALUES(#{row.id},#{key},#{accession},#{projects},#{row.pmid},#{row.doi},#{row.title},#{row.pubYear},#{row.journalTitle},#{row.abstractText},#{url},
+        #{row.authorsJson},#{row.affiliationInfo},#{row.grantsJson},#{row.cncbBanksJson},#{row.keywordList},#{row.meshHeadingsJson},#{row.rawPayload},1,0,#{row.sourceHash},NOW())
+        ON DUPLICATE KEY UPDATE
+        update_time=CASE WHEN source_hash IS NULL OR source_hash&lt;&gt;VALUES(source_hash) OR is_primary=0 THEN NOW() ELSE update_time END,
+        relation_status=CASE WHEN source_hash IS NULL OR source_hash&lt;&gt;VALUES(source_hash) OR is_primary=0 THEN 'PENDING' ELSE relation_status END,
+        is_primary=1,native_record_key=VALUES(native_record_key),native_accession=COALESCE(native_accession,VALUES(native_accession)),
+        bioproject_accession=VALUES(bioproject_accession),pmid=COALESCE(VALUES(pmid),pmid),doi=COALESCE(VALUES(doi),doi),title=COALESCE(VALUES(title),title),
+        pub_year=COALESCE(VALUES(pub_year),pub_year),journal_title=COALESCE(VALUES(journal_title),journal_title),abstract_text=COALESCE(VALUES(abstract_text),abstract_text),
+        authors_json=VALUES(authors_json),affiliation_info=COALESCE(VALUES(affiliation_info),affiliation_info),grants_json=VALUES(grants_json),
+        cncb_banks_json=VALUES(cncb_banks_json),keyword_list=COALESCE(VALUES(keyword_list),keyword_list),mesh_headings_json=COALESCE(VALUES(mesh_headings_json),mesh_headings_json),
+        raw_payload=VALUES(raw_payload),source_hash=VALUES(source_hash),fetched_at=NOW()
+    </insert>
+    <select id="counts" resultType="map">SELECT 'RECORD' kind,status,COUNT(*) count FROM research_native_record_task WHERE job_id=#{jobId} GROUP BY status
+        UNION ALL SELECT 'PUBLICATION' kind,status,COUNT(*) count FROM research_native_paper_task WHERE job_id=#{jobId} GROUP BY status
+    </select>
+    <select id="failures" resultType="long">SELECT (SELECT COUNT(*) FROM research_native_record_task WHERE job_id=#{jobId} AND status='FAILED')+
+        (SELECT COUNT(*) FROM research_native_paper_task WHERE job_id=#{jobId} AND status='FAILED')
+    </select>
+    <update id="finish">UPDATE research_native_collection_job SET status=#{status},last_error=#{error},completed_time=NOW() WHERE id=#{id}</update>
+</mapper>

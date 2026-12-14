@@ -1,0 +1,13 @@
+%% 原生PPT图形的可维护逻辑源，不作为PPT截图素材
+flowchart LR
+  0["requireReady<br>检查整理完整"]
+  1["冻结修订、来源<br>分类与统计选项"]
+  2["创建BUILDING<br>异步逐范围聚合"]
+  3["TOTAL与各来源<br>分别生成维度"]
+  4["一次markSuccess<br>发布汇总覆盖量"]
+  5["前端默认读取<br>latest SUCCESS"]
+  0 --> 1
+  1 --> 2
+  2 --> 3
+  3 --> 4
+  4 --> 5

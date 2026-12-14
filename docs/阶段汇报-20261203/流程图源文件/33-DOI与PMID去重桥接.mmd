@@ -1,0 +1,11 @@
+%% 原生PPT图形的可维护逻辑源，不作为PPT截图素材
+flowchart LR
+  0["修订R的有效<br>PUBLICATION事实"]
+  1["按规范DOI<br>GROUP BY"]
+  2["COUNT(DISTINCT PMID)<br>是否等于1"]
+  3["唯一时保存PMID<br>冲突时保存NULL"]
+  4["统计时COALESCE<br>自身PMID、桥接PMID"]
+  0 --> 1
+  1 --> 2
+  2 --> 3
+  3 --> 4

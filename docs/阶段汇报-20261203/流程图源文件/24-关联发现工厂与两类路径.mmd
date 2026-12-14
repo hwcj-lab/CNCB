@@ -1,0 +1,11 @@
+%% 原生PPT图形的可维护逻辑源，不作为PPT截图素材
+flowchart LR
+  in["公共关联接口<br>databaseCode + 文献标识"]
+  fac["RelationDiscoveryFactory<br>按priority选择策略"]
+  dir["BIOPROJECT_DIRECT<br>OMIX / GVM / BioSample<br>已知项目直接读取"]
+  bank["CncbBanksDiscoveryStrategy<br>按db/link选资源解析器<br>Database Commons等"]
+  fall["BioProjectDiscoveryStrategy<br>原项目回退路径"]
+  in --> fac
+  fac -->|优先50| dir
+  fac -->|100| bank
+  fac -->|200| fall

@@ -1,0 +1,89 @@
+{
+  "info": {
+    "name": "任务二 · EWAS独立主文献采集（2026-12-03）",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_postman_id": "54d1e3a4-6979-4687-8c6e-22127d4b1b05",
+    "description": "先执行业务库迁移SQL。EWAS两个Publications入口按PMID去重，补作者、机构、基金后直接写EWAS主表，不筛cncbBanks、不查询关联文献。按场景单独执行，不要整集合运行。"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8080"
+    }
+  ],
+  "item": [
+    {
+      "name": "1 开始或续传EWAS采集",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/collection/ewas/jobs/start",
+        "description": "首次或上次SUCCESS后新建扫描；FAILED/STOPPED续传原作业并重试失败PMID。页大小沿用原任务，成功/EMPTY不重跑。",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"pageSize\": 100,\n  \"minDelayMs\": 800,\n  \"maxAttempts\": 3\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "2 查询EWAS状态",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/collection/ewas/status",
+        "description": "返回阶段、入口下标、已提交offset、扫描量、当前PMID、队列状态计数。rowsScanned含跨入口重复记录，不是新增文献量。"
+      }
+    },
+    {
+      "name": "按需：安全停止",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": "{{baseUrl}}/api/collection/ewas/jobs/stop",
+        "description": "停止本EWAS任务；保留已提交页和PMID断点。之后start续传。"
+      }
+    },
+    {
+      "name": "按需：进程退出后恢复遗留RUNNING",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": "{{baseUrl}}/api/collection/ewas/jobs/recover",
+        "description": "先确认旧进程已退出。仅恢复状态为STOPPED，不自动采集；之后调用start。不能用于仍在其他实例运行的任务。"
+      }
+    },
+    {
+      "name": "按需：从头新建完整扫描",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/collection/ewas/jobs/restart",
+        "description": "放弃旧页位置创建新作业，保留旧任务与已入库文献；扫描相同PMID执行合并更新。已有RUNNING时不允许。",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"pageSize\": 100,\n  \"minDelayMs\": 800,\n  \"maxAttempts\": 3\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

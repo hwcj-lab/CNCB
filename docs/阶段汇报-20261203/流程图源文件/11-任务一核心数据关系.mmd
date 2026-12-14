@@ -1,0 +1,11 @@
+%% 原生PPT图形的可维护逻辑源，不作为PPT截图素材
+flowchart LR
+  type["data_type<br>PK id<br>code / name / status"]
+  dt["database_data_type<br>PK id<br>FK database_id / data_type_id<br>UNIQUE 两列组合"]
+  db["database_resource<br>PK id<br>catalog_id / db_id / db_url"]
+  tool["online_tool<br>PK id<br>bt_id / bt_url / platform"]
+  rel["database_tool<br>PK id<br>FK database_id / tool_id<br>relation_type / relation_basis"]
+  type -->|物理1:N| dt
+  db -->|物理1:N| dt
+  db -->|物理1:N| rel
+  tool -->|物理1:N| rel

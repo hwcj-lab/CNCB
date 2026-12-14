@@ -18,8 +18,8 @@ SET @bioproject_ddl=CONCAT('ALTER TABLE bioproject_publication MODIFY COLUMN pmi
 PREPARE bioproject_ddl_stmt FROM @bioproject_ddl;EXECUTE bioproject_ddl_stmt;DEALLOCATE PREPARE bioproject_ddl_stmt;
 CREATE TABLE IF NOT EXISTS bioproject_collection_job (
  id BIGINT UNSIGNED PRIMARY KEY AUTO_INCREMENT COMMENT 'BIOPROJECT独立扫描作业ID',
- status VARCHAR(20) NOT NULL COMMENT 'RUNNING/STOPPED/FAILED/SUCCESS',
- phase VARCHAR(20) NOT NULL COMMENT 'DOWNLOAD/IMPORT/ENRICH/COMPLETE',
+ status VARCHAR(20) NOT NULL COMMENT '任务状态：RUNNING运行中、STOPPED已停止、FAILED失败、SUCCESS成功',
+ phase VARCHAR(20) NOT NULL COMMENT '采集阶段：DOWNLOAD下载固定列表、IMPORT导入原始记录、ENRICH补全文献元数据、COMPLETE完成',
  next_index BIGINT NOT NULL DEFAULT 0 COMMENT '同一固定JSON快照下已提交的项目数量；不使用线上不稳定偏移',
  rows_imported BIGINT NOT NULL DEFAULT 0 COMMENT '累计接受的原始列表条数，包含重复更新，不代表新增文献数',
  metadata_processed BIGINT NOT NULL DEFAULT 0 COMMENT '本作业已提交的补全条数',

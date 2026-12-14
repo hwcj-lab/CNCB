@@ -3,8 +3,9 @@ import PreparationPanel from "../components/PreparationPanel.vue";
 const preparationReady = ref(false);
 import BioProjectCollectionPanel from "../components/BioProjectCollectionPanel.vue";
 import GsaCollectionPanel from "../components/GsaCollectionPanel.vue";
+import NativeCollectionPanel from "../components/NativeCollectionPanel.vue";
 import OpenLbBankInventory from "../components/OpenLbBankInventory.vue";
-import { computed, ref, onMounted, onBeforeUnmount } from "vue";
+import { computed, ref, onMounted } from "vue";
 import { useRouter } from "vue-router";
 import { ElMessage, ElMessageBox } from "element-plus";
 import {
@@ -54,7 +55,6 @@ const summary = ref(null),
   createDialogOpen = ref(false),
   buildForm = ref({ name: "", includeRelated: false, includeResources: false });
 let sequence = 0;
-let statusTimer = null;
 const router = useRouter();
 const limits = [10, 20, 30, 40, 50];
 const resourceMode = computed(() => Boolean(summary.value?.snapshot?.includeResources));
@@ -122,6 +122,10 @@ async function load(snapshotId = null) {
     if (version === sequence) loading.value = false;
   }
 }
+async function refreshPage() {
+  await Promise.all([refreshSnapshotStatus(), loadVersions()]);
+  await load();
+}
 async function loadVersions() {
   try {
     const rows = await getResearchSnapshotVersions();
@@ -144,10 +148,6 @@ onMounted(() => {
   load();
   loadVersions();
   refreshSnapshotStatus();
-  statusTimer = window.setInterval(refreshSnapshotStatus, 3000);
-});
-onBeforeUnmount(() => {
-  if (statusTimer) window.clearInterval(statusTimer);
 });
 function formatSnapshotTime(value) {
   if (!value) return "已完成";
@@ -305,20 +305,7 @@ async function createSnapshot() {
   try {
     await buildResearchSnapshot(buildForm.value);
     snapshotRunning.value = true;
-    for (let i = 0; i < 180; i++) {
-      await new Promise((resolve) => setTimeout(resolve, 1000));
-      const state = await getResearchSnapshotStatus();
-      snapshotRunning.value = Boolean(state?.running);
-      snapshotStatusMessage.value = state?.message || "";
-      if (!state.running) {
-        if (state.current?.status === "FAILED") throw new Error(state.current.errorMessage || "统计快照构建失败");
-        await load();
-        await loadVersions();
-        ElMessage.success("统计快照构建完成");
-        return;
-      }
-    }
-    throw new Error("统计仍在后台运行，请稍后点击重试");
+    ElMessage.success("统计快照已提交后台生成，请稍后点击刷新查看结果");
   } catch (e) { error.value = e.message; }
   finally { building.value = false; await refreshSnapshotStatus(); }
 }
@@ -351,7 +338,7 @@ const sourceStatus = (s) =>
     : "来源待验证";
 </script>
 <template>
-  <OpenLbBankInventory /><GsaCollectionPanel /><BioProjectCollectionPanel />
+  <OpenLbBankInventory /><GsaCollectionPanel /><BioProjectCollectionPanel /><NativeCollectionPanel />
   <div class="analysis-page">
     <PreparationPanel @status="preparationReady = Boolean($event.canBuild)" />
     <section class="page-heading analysis-heading">
@@ -387,7 +374,7 @@ const sourceStatus = (s) =>
         </el-select>
       </div>
       <div class="filter-submit">
-        <el-button @click="load(selectedSnapshotId)" :loading="loading">刷新</el-button>
+        <el-button @click="refreshPage" :loading="loading">刷新</el-button>
         <el-button v-if="summary" @click="renameCurrentSnapshot">修改名称</el-button>
         <el-button v-if="summary" type="danger" plain @click="deleteCurrentSnapshot">删除版本</el-button>
         <el-button
@@ -403,7 +390,7 @@ const sourceStatus = (s) =>
     <div v-if="error" class="error-panel" role="alert">
       <h3>统计服务暂不可用</h3>
       <p>{{ error }}</p>
-      <el-button @click="load">重试</el-button>
+      <el-button @click="refreshPage">重试</el-button>
       <el-button type="primary" @click="openCreateSnapshot" :loading="building" :disabled="snapshotRunning || building || !preparationReady">生成新快照</el-button>
     </div>
     <section v-else-if="loading" class="loading-panel analysis-loading">

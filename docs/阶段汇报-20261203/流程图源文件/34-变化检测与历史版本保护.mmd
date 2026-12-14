@@ -1,0 +1,14 @@
+%% 原生PPT图形的可维护逻辑源，不作为PPT截图素材
+flowchart LR
+  read["读取来源记录<br>当前有效版本"]
+  hash["计算document<br>与成员内容摘要"]
+  same{"内容相同<br>且非重建？"}
+  touch["touch扫描标记<br>不重复写成员"]
+  new["关闭旧版本<br>写新事实与成员"]
+  commit["同批提交<br>进度与游标"]
+  read --> hash
+  hash --> same
+  same -->|是| touch
+  same -->|否| new
+  touch --> commit
+  new --> commit

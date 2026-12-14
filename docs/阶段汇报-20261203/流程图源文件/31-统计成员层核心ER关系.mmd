@@ -1,0 +1,13 @@
+%% 原生PPT图形的可维护逻辑源，不作为PPT截图素材
+flowchart LR
+  d["research_prepared_document<br>PK id<br>source_code / document_key<br>valid_from / valid_until"]
+  a["research_prepared_author<br>PK(document_id,member_key)<br>author_name / institution_name<br>author_order"]
+  i["research_prepared_institution<br>PK(document_id,member_key)<br>display_name"]
+  f["research_prepared_fund<br>PK(document_id,member_key)<br>display_name"]
+  t["research_prepared_topic<br>PK(document_id,member_key)<br>display_name"]
+  y["research_prepared_year<br>PK(document_id,member_key)<br>stat_year"]
+  d -->|逻辑1:N| a
+  d -->|逻辑1:N| i
+  d -->|逻辑1:N| f
+  d -->|逻辑1:N| t
+  d -->|逻辑1:N| y

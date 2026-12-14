@@ -1,0 +1,11 @@
+%% 原生PPT图形的可维护逻辑源，不作为PPT截图素材
+flowchart LR
+  0["POST搜索命中<br>hits.id"]
+  1["trim + lowercase<br>去重"]
+  2["findResourcesByDbIds<br>分号边界匹配"]
+  3["批量附加工具<br>按类型分组"]
+  4["返回已识别目录<br>忽略无法识别命中"]
+  0 --> 1
+  1 --> 2
+  2 --> 3
+  3 --> 4

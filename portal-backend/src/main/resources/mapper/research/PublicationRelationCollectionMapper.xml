@@ -39,6 +39,13 @@
                 AND (pmid IS NOT NULL OR doi IS NOT NULL OR gsa_record_key IS NOT NULL)
                 ORDER BY id LIMIT #{limit}
             </when>
+            <when test="databaseCode == 'OMIX' or databaseCode == 'GVM' or databaseCode == 'BIOSAMPLE'">
+                SELECT CASE WHEN pmid IS NOT NULL THEN 'PMID' WHEN doi IS NOT NULL THEN 'DOI' ELSE 'SOURCE_KEY' END identifier_type,
+                CASE WHEN pmid IS NOT NULL THEN pmid WHEN doi IS NOT NULL THEN doi ELSE native_record_key END identifier_value
+                FROM ${databaseCode.toLowerCase()}_publication
+                WHERE is_primary=1 AND (relation_status='PENDING' <if test="includeFailed">OR relation_status='FAILED'</if>)
+                AND (pmid IS NOT NULL OR doi IS NOT NULL OR native_record_key IS NOT NULL) ORDER BY id LIMIT #{limit}
+            </when>
             <when test="databaseCode != 'GENBASE'">
                 SELECT 'PMID' identifier_type,pmid identifier_value
                 FROM ${databaseCode.toLowerCase()}_publication
@@ -137,6 +144,13 @@
                 identifier_value,pmid,bioproject_accession,grants_json,cncb_banks_json,source_hash,relation_status FROM
                 gsa_publication WHERE (#{identifierType}='PMID' AND pmid=#{identifier}) OR (#{identifierType}='DOI' AND
                 doi=#{identifier}) OR (#{identifierType}='SOURCE_KEY' AND gsa_record_key=#{identifier}) LIMIT 1
+            </when>
+            <when test="databaseCode == 'OMIX' or databaseCode == 'GVM' or databaseCode == 'BIOSAMPLE'">
+                SELECT #{identifierType} identifier_type,#{identifier} identifier_value,pmid,
+                bioproject_accession,grants_json,cncb_banks_json,source_hash,relation_status
+                FROM ${databaseCode.toLowerCase()}_publication
+                WHERE (#{identifierType}='PMID' AND pmid=#{identifier}) OR (#{identifierType}='DOI' AND doi=#{identifier})
+                OR (#{identifierType}='SOURCE_KEY' AND native_record_key=#{identifier}) LIMIT 1
             </when>
             <when test="databaseCode != 'GENBASE'">
                 SELECT 'PMID' identifier_type,pmid identifier_value,pmid,NULL
@@ -243,6 +257,13 @@
     <!-- 设置一篇来源文献的关联状态。 -->
     <update id="updatePublicationRelationStatus">
         <choose>
+            <when test="databaseCode == 'OMIX' or databaseCode == 'GVM' or databaseCode == 'BIOSAMPLE'">
+                UPDATE ${databaseCode.toLowerCase()}_publication SET
+                relation_status=#{status},relation_last_error=#{error},relation_attempt_count=relation_attempt_count+CASE WHEN #{status}='RUNNING' THEN 1 ELSE 0 END,
+                relation_checked_at=CASE WHEN #{status}='COMPLETED' THEN NOW() ELSE relation_checked_at END,update_time=NOW()
+                WHERE (#{identifierType}='PMID' AND pmid=#{identifier}) OR (#{identifierType}='DOI' AND doi=#{identifier})
+                OR (#{identifierType}='SOURCE_KEY' AND native_record_key=#{identifier})
+            </when>
             <when test="databaseCode == 'BIOPROJECT'">
                 UPDATE bioproject_publication SET
                 relation_status=#{status},relation_last_error=#{error},relation_attempt_count=relation_attempt_count+IF(#{status}='RUNNING',1,0),relation_checked_at=IF(#{status}='COMPLETED',NOW(),relation_checked_at),update_time=NOW()
@@ -310,6 +331,10 @@
             <when test="databaseCode == 'GSA'">(SELECT
                 pmid,doi,title,pub_year,gsa_record_key,source_url,gsa_accessions,bioproject_accession,cncb_banks_json
                 FROM gsa_publication)
+            </when>
+            <when test="databaseCode == 'OMIX' or databaseCode == 'GVM' or databaseCode == 'BIOSAMPLE'">
+                (SELECT pmid,doi,title,pub_year,native_record_key gsa_record_key,source_url,NULL gsa_accessions,
+                bioproject_accession,cncb_banks_json FROM ${databaseCode.toLowerCase()}_publication)
             </when>
             <when test="databaseCode != 'GENBASE'">
                 (SELECT pmid,doi,title,pub_year,NULL gsa_record_key,source_url,NULL gsa_accessions,NULL

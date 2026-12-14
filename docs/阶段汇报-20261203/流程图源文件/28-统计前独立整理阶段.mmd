@@ -1,0 +1,12 @@
+%% 原生PPT图形的可维护逻辑源，不作为PPT截图素材
+flowchart LR
+  raw[("注册来源表<br>含主文献及关联文献")]
+  parse["PreparedMetadataParser<br>逐文献本地解析"]
+  doc[("research_prepared_document<br>每来源记录的版本事实")]
+  mem[("五类独立成员表<br>AUTHOR / INSTITUTION<br>FUND / TOPIC / YEAR")]
+  cur["任务与来源游标<br>同批提交<br>完整性校验与修订发布"]
+  raw --> parse
+  parse --> doc
+  parse --> mem
+  doc --> cur
+  mem --> cur

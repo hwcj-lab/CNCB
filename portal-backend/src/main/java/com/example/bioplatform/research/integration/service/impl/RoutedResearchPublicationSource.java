@@ -91,6 +91,9 @@ public class RoutedResearchPublicationSource implements ResearchPublicationSourc
      * 按来源自身的业务唯一键批量定位记录，兼容没有PMID的文献或资源。
      */
     public List<SourcePublicationRecord> loadRecordsBySourceKeys(List<String> keys) {
+        if (keys == null || keys.isEmpty()) return List.of();
+        if (java.util.Set.of("OMIX", "GVM", "BIOSAMPLE").contains(code))
+            return tag(mapper.sourceKeys(table, keys));
         return loadRecordsByIdentifiers(keys.stream().filter(k -> k.startsWith("PMID:")).map(k -> k.substring(5)).toList(), List.of());
     }
 

@@ -1,0 +1,487 @@
+{
+  "pmid": "26095709",
+  "author_count": 70,
+  "author_order": "unchanged from PubMed XML and existing source record",
+  "sources": [
+    "https://pubmed.ncbi.nlm.nih.gov/26095709/",
+    "https://ora.ox.ac.uk/objects/uuid:60d23f1a-1746-412f-8608-3bbd6a5f9a9d/files/m1406e13d7c12678967b17a5be71e8cc6"
+  ],
+  "manuscript_pages": [
+    10,
+    11,
+    12
+  ],
+  "normalization": "affiliation保留署名单位及部门，institutionName为显式对应的机构名称，多个以分号分隔；不合并作者、不推测未明确的上级机构",
+  "affiliation_groups": [
+    {
+      "institution": "Imperial College London",
+      "affiliation": "Department of Epidemiology and Biostatistics, Imperial College London, London, UK",
+      "author_positions": [
+        1,
+        2,
+        3,
+        10,
+        11,
+        13,
+        14,
+        18,
+        61,
+        63,
+        64,
+        68
+      ]
+    },
+    {
+      "institution": "Imperial College London",
+      "affiliation": "MRC-PHE Centre for Environment and Health, Imperial College London, London, UK",
+      "author_positions": [
+        1,
+        64,
+        68,
+        70
+      ]
+    },
+    {
+      "institution": "Imperial College London",
+      "affiliation": "National Heart and Lung Institute, Imperial College London, London, UK",
+      "author_positions": [
+        10,
+        12,
+        65,
+        70
+      ]
+    },
+    {
+      "institution": "Imperial College London",
+      "affiliation": "Bioinformatics Support Service, Imperial College London, London, UK",
+      "author_positions": [
+        26
+      ]
+    },
+    {
+      "institution": "Ealing Hospital NHS Trust",
+      "affiliation": "Ealing Hospital NHS Trust, Middlesex, UK",
+      "author_positions": [
+        1,
+        11,
+        12,
+        18,
+        70
+      ]
+    },
+    {
+      "institution": "Imperial College Healthcare NHS Trust",
+      "affiliation": "Imperial College Healthcare NHS Trust, London, UK",
+      "author_positions": [
+        1,
+        47,
+        70
+      ]
+    },
+    {
+      "institution": "Agency for Science, Technology and Research (A*STAR)",
+      "affiliation": "Translational Laboratory in Genetic Medicine, Agency for Science, Technology and Research (A*STAR), Singapore",
+      "author_positions": [
+        2
+      ]
+    },
+    {
+      "institution": "University of Oxford",
+      "affiliation": "High Throughput Genomics, Oxford Genomic Centre, University of Oxford, Oxford, UK",
+      "author_positions": [
+        31
+      ]
+    },
+    {
+      "institution": "University of Oxford",
+      "affiliation": "Wellcome Trust Centre for Human Genetics, University of Oxford, Oxford, UK",
+      "author_positions": [
+        4,
+        69
+      ]
+    },
+    {
+      "institution": "University of Oxford",
+      "affiliation": "Oxford Centre for Diabetes, Endocrinology and Metabolism, University of Oxford, Oxford, UK",
+      "author_positions": [
+        69
+      ]
+    },
+    {
+      "institution": "Helmholtz Zentrum München",
+      "affiliation": "Research Unit of Molecular Epidemiology, Helmholtz Zentrum München, German Research Centre for Environmental Health, Neuherberg, Germany",
+      "author_positions": [
+        5,
+        7,
+        36,
+        66
+      ]
+    },
+    {
+      "institution": "Helmholtz Zentrum München",
+      "affiliation": "Institute of Genetic Epidemiology, Helmholtz Zentrum München, Neuherberg, Germany",
+      "author_positions": [
+        36
+      ]
+    },
+    {
+      "institution": "Helmholtz Zentrum München",
+      "affiliation": "Institute of Epidemiology II, Helmholtz Zentrum München, Neuherberg, Germany",
+      "author_positions": [
+        5,
+        7,
+        36,
+        52,
+        66
+      ]
+    },
+    {
+      "institution": "Helmholtz Zentrum München",
+      "affiliation": "Institute of Human Genetics, Helmholtz Zentrum München, Neuherberg, Germany",
+      "author_positions": [
+        23
+      ]
+    },
+    {
+      "institution": "German Center for Diabetes Research",
+      "affiliation": "German Center for Diabetes Research, Munich, Germany",
+      "author_positions": [
+        5,
+        7,
+        52,
+        66
+      ]
+    },
+    {
+      "institution": "Università degli Studi di Milano",
+      "affiliation": "Department of Clinical Sciences and Community Health, Università degli Studi di Milano, Milan, Italy",
+      "author_positions": [
+        6,
+        9,
+        25,
+        28,
+        30,
+        67
+      ]
+    },
+    {
+      "institution": "University of Bristol",
+      "affiliation": "Computational Medicine, University of Bristol, Bristol, UK",
+      "author_positions": [
+        27
+      ]
+    },
+    {
+      "institution": "University of Bristol",
+      "affiliation": "MRC Integrative Epidemiology Unit, School of Social and Community Medicine, University of Bristol, Bristol, UK",
+      "author_positions": [
+        8,
+        16,
+        32,
+        34,
+        60
+      ]
+    },
+    {
+      "institution": "European Genomic Institute for Diabetes",
+      "affiliation": "European Genomic Institute for Diabetes, Lille, France",
+      "author_positions": [
+        15,
+        22,
+        32,
+        59,
+        61
+      ]
+    },
+    {
+      "institution": "Pasteur Institute of Lille",
+      "affiliation": "CNRS UMR8199, Pasteur Institute of Lille, Lille, France",
+      "author_positions": [
+        15,
+        59,
+        61
+      ]
+    },
+    {
+      "institution": "Lille 2 University",
+      "affiliation": "Lille 2 University, Lille, France",
+      "author_positions": [
+        15,
+        22,
+        59,
+        61
+      ]
+    },
+    {
+      "institution": "Imperial College London",
+      "affiliation": "Physiological Genomics and Medicine Group, Medical Research Council Clinical Sciences Centre, Imperial College, Hammersmith Hospital, London, UK",
+      "author_positions": [
+        17,
+        56
+      ]
+    },
+    {
+      "institution": "Baker IDI Heart and Diabetes Institute",
+      "affiliation": "Genomics and Systems Biology, Baker IDI Heart and Diabetes Institute, Melbourne, VIC, Australia",
+      "author_positions": [
+        19,
+        32,
+        40
+      ]
+    },
+    {
+      "institution": "National University of Singapore",
+      "affiliation": "Cancer Science Institute of Singapore, National University of Singapore, Singapore",
+      "author_positions": [
+        20,
+        21,
+        24,
+        62
+      ]
+    },
+    {
+      "institution": "National University of Singapore",
+      "affiliation": "Department of Medicine, Yong Loo Lin School of Medicine, National University of Singapore, Singapore",
+      "author_positions": [
+        51
+      ]
+    },
+    {
+      "institution": "National University of Singapore",
+      "affiliation": "Saw Swee Hock School of Public Health, National University of Singapore, Singapore",
+      "author_positions": [
+        51
+      ]
+    },
+    {
+      "institution": "Claude-Huriez Hospital",
+      "affiliation": "Inserm UMR859, Claude-Huriez Hospital, Lille, France",
+      "author_positions": [
+        22
+      ]
+    },
+    {
+      "institution": "Technical University Munich",
+      "affiliation": "Institute of Human Genetics, Technical University Munich, München, Germany",
+      "author_positions": [
+        23
+      ]
+    },
+    {
+      "institution": "University of Oulu",
+      "affiliation": "Computational Medicine, University of Oulu, Oulu, Finland",
+      "author_positions": [
+        27,
+        41,
+        50
+      ]
+    },
+    {
+      "institution": "University of Oulu",
+      "affiliation": "Institute of Health Sciences, University of Oulu, Oulu, Finland",
+      "author_positions": [
+        2,
+        64
+      ]
+    },
+    {
+      "institution": "University of Oulu",
+      "affiliation": "Biocenter Oulu, University of Oulu, Oulu, Finland",
+      "author_positions": [
+        64
+      ]
+    },
+    {
+      "institution": "University of Eastern Finland",
+      "affiliation": "NMR Metabolomics Laboratory, School of Pharmacy, University of Eastern Finland, Kuopio, Finland",
+      "author_positions": [
+        27,
+        50
+      ]
+    },
+    {
+      "institution": "Unit of Primary Care, Oulu",
+      "affiliation": "Unit of Primary Care, Oulu, Finland",
+      "author_positions": [
+        64
+      ]
+    },
+    {
+      "institution": "Oulu University Hospital",
+      "affiliation": "Oulu University Hospital, Oulu, Finland",
+      "author_positions": [
+        27
+      ]
+    },
+    {
+      "institution": "University Hospital Schleswig-Holstein",
+      "affiliation": "Institute of Human Genetics, University Hospital Schleswig-Holstein, Kiel Campus, Kiel, Germany",
+      "author_positions": [
+        29
+      ]
+    },
+    {
+      "institution": "University Hospital Schleswig-Holstein",
+      "affiliation": "Department of Visceral and Thoracic Surgery, University Hospital Schleswig-Holstein, Kiel Campus, Kiel, Germany",
+      "author_positions": [
+        49
+      ]
+    },
+    {
+      "institution": "University of Cambridge",
+      "affiliation": "Department of Public Health and Primary Care, University of Cambridge, Cambridge, UK",
+      "author_positions": [
+        33
+      ]
+    },
+    {
+      "institution": "University of Surrey",
+      "affiliation": "University of Surrey, Guildford, UK",
+      "author_positions": [
+        35,
+        39
+      ]
+    },
+    {
+      "institution": "Hannover Medical School",
+      "affiliation": "Hannover Medical School, Hannover Unified Biobank, Hannover, Germany",
+      "author_positions": [
+        37
+      ]
+    },
+    {
+      "institution": "Max Healthcare",
+      "affiliation": "Department of Endocrinology, Diabetes and Obesity, Max Healthcare, New Delhi, India",
+      "author_positions": [
+        38
+      ]
+    },
+    {
+      "institution": "University of Kelaniya",
+      "affiliation": "Department of Public Health, Faculty of Medicine, University of Kelaniya, Ragama, Sri Lanka",
+      "author_positions": [
+        42,
+        54
+      ]
+    },
+    {
+      "institution": "National Center for Global Health and Medicine",
+      "affiliation": "Department of Gene Diagnostics and Therapeutics, Research Institute, National Center for Global Health and Medicine, Tokyo, Japan",
+      "author_positions": [
+        43
+      ]
+    },
+    {
+      "institution": "University of Mauritius",
+      "affiliation": "Department of Health Sciences, University of Mauritius, Reduit, Mauritius",
+      "author_positions": [
+        44
+      ]
+    },
+    {
+      "institution": "Ministry of Health and Quality of Life",
+      "affiliation": "Ministry of Health and Quality of Life, Port Louis, Mauritius",
+      "author_positions": [
+        45
+      ]
+    },
+    {
+      "institution": "University of Helsinki",
+      "affiliation": "Hjelt Institute, School of Medicine, University of Helsinki, Finland",
+      "author_positions": [
+        46
+      ]
+    },
+    {
+      "institution": "University of Helsinki",
+      "affiliation": "Department of Public Health, University of Helsinki, Finland",
+      "author_positions": [
+        53
+      ]
+    },
+    {
+      "institution": "Finnish Cancer Registry",
+      "affiliation": "Finnish Cancer Registry, Institute for Statistical and Epidemiological Cancer Research, Helsinki, Finland",
+      "author_positions": [
+        46
+      ]
+    },
+    {
+      "institution": "Center for Non-Communicable Diseases",
+      "affiliation": "Center for Non-Communicable Diseases, Karachi, Pakistan",
+      "author_positions": [
+        48
+      ]
+    },
+    {
+      "institution": "University of Cambridge",
+      "affiliation": "Department of Public Health and Primary Care, University of Cambridge Strangeways Research Laboratory, Cambridge, UK",
+      "author_positions": [
+        48
+      ]
+    },
+    {
+      "institution": "University of Pennsylvania",
+      "affiliation": "Cardiovascular Institute, Perelman School of Medicine, University of Pennsylvania, Philadelphia, PA, USA",
+      "author_positions": [
+        48
+      ]
+    },
+    {
+      "institution": "Duke National University of Singapore Graduate Medical School",
+      "affiliation": "Duke National University of Singapore Graduate Medical School, Singapore",
+      "author_positions": [
+        51
+      ]
+    },
+    {
+      "institution": "National Hellenic Research Foundation",
+      "affiliation": "Institute of Biology, Pharmaceutical Chemistry and Biotechnology, National Hellenic Research Foundation, Athens, Greece",
+      "author_positions": [
+        55
+      ]
+    },
+    {
+      "institution": "German Diabetes Center",
+      "affiliation": "Institute for Clinical Diabetology, German Diabetes Center, Leibniz Center for Diabetes Research at Heinrich Heine University Düsseldorf, Düsseldorf, Germany",
+      "author_positions": [
+        57
+      ]
+    },
+    {
+      "institution": "German Center for Diabetes Research",
+      "affiliation": "German Center for Diabetes Research, Düsseldorf, Germany",
+      "author_positions": [
+        57
+      ]
+    },
+    {
+      "institution": "University Hospital of the Technical University Dresden",
+      "affiliation": "Medical Department 1, University Hospital of the Technical University Dresden, Dresden, Germany",
+      "author_positions": [
+        58
+      ]
+    },
+    {
+      "institution": "National University Hospital",
+      "affiliation": "Department of Pathology, National University Hospital, Singapore",
+      "author_positions": [
+        62
+      ]
+    },
+    {
+      "institution": "HuGeF Foundation",
+      "affiliation": "HuGeF Foundation, Torino, Italy",
+      "author_positions": [
+        63
+      ]
+    },
+    {
+      "institution": "Oxford National Institute for Health Research Biomedical Research Centre",
+      "affiliation": "Oxford National Institute for Health Research Biomedical Research Centre, Churchill Hospital, Oxford, UK",
+      "author_positions": [
+        69
+      ]
+    }
+  ]
+}

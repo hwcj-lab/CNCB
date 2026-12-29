@@ -22,7 +22,7 @@ for task, other in [('catalog', 'research'), ('research', 'catalog')]:
                 errors.append(f'{path.relative_to(ROOT)} imports {other}')
 for path in (ROOT / 'portal-backend/src/main/resources/mapper').rglob('*.xml'):
     task = path.parent.name
-    if task not in {'catalog', 'research'}:
+    if task not in {'catalog', 'research', 'knowledge'}:
         errors.append(f'{path.relative_to(ROOT)} is outside a task mapper directory')
     elif f'namespace="com.example.bioplatform.{task}.' not in path.read_text(encoding='utf-8'):
         errors.append(f'{path.relative_to(ROOT)} has an inconsistent mapper namespace')

@@ -1,4 +1,5 @@
 <script setup>
+import { nonPaperMode } from "../../knowledge/utils/recordModes";
 import { onMounted, ref, computed } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { getResearchSnapshotResult, getLatestSnapshotResult, getResearchSnapshotDatabases, getResearchTopicDatabases } from "../api/research";
@@ -12,7 +13,7 @@ async function load() {
   loading.value = true; error.value = "";
   try {
     if (!snapshotId.value) snapshotId.value = (await getLatestSnapshotResult(1)).snapshot.id;
-    resourceMode.value = Boolean((await getResearchSnapshotResult(snapshotId.value,1)).snapshot.includeResources);
+    resourceMode.value = nonPaperMode((await getResearchSnapshotResult(snapshotId.value,1)).snapshot);
     databases.value = await getResearchSnapshotDatabases(snapshotId.value);
     matching.value = topic.value ? await getResearchTopicDatabases(snapshotId.value, topic.value) : databases.value;
   } catch (e) { error.value = e.message; }
@@ -50,5 +51,18 @@ onMounted(load);
 </template>
 
 <style scoped>
-.database-overview{padding:34px 40px;color:#dbe9ee}.overview-heading{display:flex;justify-content:space-between;gap:24px;align-items:center;margin-bottom:34px}.overview-heading h1{font-size:30px;margin:12px 0}.overview-heading p{color:#98afb6}.eyebrow{color:#72c9b3;letter-spacing:2px;font-size:12px}.database-overview h2{font-size:19px;margin:24px 0 16px}.database-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}.database-card{display:flex;flex-direction:column;text-align:left;gap:12px;padding:22px;background:#141a1b;border:1px solid #394446;border-radius:10px;color:#dbe9ee;cursor:pointer}.database-card:hover{border-color:#51bba2;background:#1b2927}.database-card strong{font-size:20px}.database-card span{color:#9bb3b8}
+/* 数据库总览沿用门户浅色主题，避免深色卡片与浅色页面混用。 */
+.database-overview{padding:8px 0 24px;color:#233f42}
+.overview-heading{display:flex;justify-content:space-between;gap:24px;align-items:center;margin-bottom:28px}
+.overview-heading h1{font-size:26px;color:#245f59;margin:8px 0 12px}
+.overview-heading p{color:#526d73;line-height:1.8}
+.database-overview h2{font-size:19px;color:#285b58;margin:26px 0 16px}
+.database-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
+.database-card{display:flex;flex-direction:column;text-align:left;gap:12px;padding:22px;background:#fff;border:1px solid #cbdfe0;border-top:3px solid #8abbb5;border-radius:5px;color:#233f42;cursor:pointer;box-shadow:0 2px 6px #245f5906;transition:background .15s,border-color .15s}
+.database-card:hover{border-color:#438c80;background:#edf6f3}
+.database-card:focus-visible{outline:3px solid #438c80;outline-offset:3px}
+.database-card strong{font-size:19px;color:#245f59;overflow-wrap:anywhere}
+.database-card span{font-size:13px;color:#536f75;overflow-wrap:anywhere}
+.database-card span:last-child{color:#32685f;font-weight:600}
+@media(max-width:600px){.overview-heading{align-items:flex-start;flex-direction:column;gap:12px}.overview-heading h1{font-size:23px}.database-grid{grid-template-columns:minmax(0,1fr)}}
 </style>

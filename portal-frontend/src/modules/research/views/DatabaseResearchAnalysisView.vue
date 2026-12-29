@@ -1,4 +1,5 @@
 <script setup>
+import { recordModeLabel, nonPaperMode } from "../../knowledge/utils/recordModes";
 import { computed, onMounted, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { ElMessage } from "element-plus";
@@ -22,7 +23,7 @@ const drillOpen = ref(false), drillLoading = ref(false);
 const drill = ref({ title: "", type: "", dimensionId: null, page: 1, data: null });
 const relatedOpen = ref(false), relatedLoading = ref(false), related = ref({ title: "", items: [] });
 const limits = [10, 20, 30, 40, 50];
-const resourceMode = computed(() => Boolean(result.value?.snapshot?.includeResources));
+const resourceMode = computed(() => nonPaperMode(result.value?.snapshot));
 
 const items = (type) => (result.value?.dimensions?.[type] || []).map((row) => ({
   dimensionId: row.id, dimensionKey: row.dimensionKey, name: row.displayName,
@@ -81,8 +82,8 @@ onMounted(load);
 <template>
   <div class="database-analysis-page">
     <section class="db-heading">
-      <div><div class="eyebrow"><span></span> DATABASE RESEARCH INSIGHTS</div><h1>{{ databaseName }} 科研产出分析</h1><p>快照 v{{ result?.snapshot?.versionNo }} · {{ resourceMode ? "文献＋无文献资源；资源按原库编号去重" : "仅文献；按文献唯一值去重" }}。</p></div>
-      <div class="db-actions"><el-button @click="router.push('/research-analysis')">返回总统计</el-button>
+      <div><div class="eyebrow"><span></span> DATABASE RESEARCH INSIGHTS</div><h1>{{ databaseName }} 科研产出分析</h1><p>快照 v{{ result?.snapshot?.versionNo }} · {{ recordModeLabel(result?.snapshot) }}。</p></div>
+      <div class="db-actions"><el-button @click="router.push({path:'/knowledge-discovery',query:{snapshotId}})">对象搜索与年度趋势</el-button><el-button @click="router.push('/research-analysis')">返回总统计</el-button>
         <el-select :model-value="databaseCode" style="width:220px" @change="changeDatabase">
           <el-option v-for="db in databases" :key="db.code" :label="`${db.name}（${db.publicationCount}）`" :value="db.code" />
         </el-select>
@@ -112,4 +113,11 @@ onMounted(load);
 
 <style scoped>
 .database-analysis-page{font-size:15px}.db-heading{display:flex;justify-content:space-between;gap:24px;align-items:flex-end;margin-bottom:24px}.db-heading h1{font-size:30px;margin:8px 0}.db-heading p{color:#8da09f}.db-actions{display:flex;gap:10px;align-items:center}.chart-grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.9fr);gap:20px;margin-bottom:20px}.chart-grid.single{grid-template-columns:1fr}.annual-wrap{position:relative;min-width:0}.year-filter{position:absolute;z-index:3;right:20px;top:17px;display:flex;gap:8px;align-items:center}.state-card{padding:38px;border:1px solid #34423e;border-radius:12px}.paper-title{font-weight:600;margin-bottom:6px}.el-pagination{margin-top:18px}@media(max-width:1000px){.db-heading{align-items:flex-start;flex-direction:column}.chart-grid{grid-template-columns:1fr}.db-actions{flex-wrap:wrap}}
+</style>
+<style scoped>
+/* 分库页面与总览统一文字对比度和面板边框。 */
+.database-analysis-page{color:#233f42}
+.db-heading h1{color:#245f59}
+.db-heading p{color:#526d73}
+.state-card{background:#fff;border-color:#cbdfe0;border-radius:5px;color:#233f42}
 </style>

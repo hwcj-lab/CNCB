@@ -5,6 +5,11 @@ export default createRouter({
   routes: [
     { path: "/", redirect: "/tool-recommend" },
     {
+      path: "/knowledge-discovery",
+      component: () => import("../modules/knowledge/views/KnowledgeDiscoveryView.vue"),
+      meta: { title: "知识发现与年度趋势", section: "知识发现" },
+    },
+    {
       path: "/tool-recommend",
       component: () => import("../modules/catalog/views/ToolRecommendView.vue"),
       meta: { title: "数据资源与工具推荐", section: "资源探索" },

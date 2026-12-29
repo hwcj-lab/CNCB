@@ -13,69 +13,28 @@ watch(
 );
 </script>
 <template>
-  <div class="app-shell">
-    <div
-      v-if="mobileOpen"
-      class="sidebar-shade"
-      @click="mobileOpen = false"
-    ></div>
-    <aside class="sidebar" :class="{ open: mobileOpen }" aria-label="主导航">
-      <router-link class="brand" to="/tool-recommend"
-        ><span class="brand-mark"><AppIcon name="dna" :size="26" /></span
-        ><span>BioPortal<small>生物数据资源平台</small></span></router-link
-      >
-      <div class="nav-section-label">工作空间 <span>WORKSPACE</span></div>
-      <nav>
-        <router-link to="/tool-recommend" class="nav-link"
-          ><AppIcon name="grid" /><span>资源与工具推荐</span
-          ><span class="nav-dot"></span
-        ></router-link>
-        <router-link to="/research-analysis" class="nav-link"
-          ><AppIcon name="chart" /><span>科研产出分析</span
-          ><span class="nav-dot"></span
-        ></router-link>
-      </nav>
-      <div class="sidebar-note">
-        <span class="tiny-label">EVIDENCE FIRST</span>
-        <h3>让每一项推荐有据可查</h3>
-        <p>保留数据来源与核验状态，连接资源、工具与科研发现。</p>
-        <a
-          href="https://ngdc.cncb.ac.cn/"
-          target="_blank"
-          rel="noopener noreferrer"
-          >访问中心资源门户 <AppIcon name="external" :size="14"
-        /></a>
+  <div class="portal-shell">
+    <a class="skip-link" href="#main-content">跳转到主要内容</a>
+    <header class="portal-header">
+      <div class="portal-header-inner">
+        <router-link class="portal-brand" to="/tool-recommend"><span class="portal-brand-mark"><AppIcon name="dna" :size="30" /></span><span><strong>BioPortal</strong><small>生物数据资源平台</small></span></router-link>
+        <button class="portal-menu-button" :aria-expanded="mobileOpen" aria-controls="portal-navigation" aria-label="切换导航菜单" @click="mobileOpen = !mobileOpen"><AppIcon name="menu" /></button>
+        <nav id="portal-navigation" class="portal-navigation" :class="{ open: mobileOpen }" aria-label="主导航">
+          <router-link to="/tool-recommend"><AppIcon name="grid" :size="18" />资源与工具推荐</router-link>
+          <router-link to="/research-analysis"><AppIcon name="chart" :size="18" />科研产出分析</router-link>
+          <router-link to="/knowledge-discovery"><AppIcon name="search" :size="18" />知识发现与年度趋势</router-link>
+        </nav>
+        <a class="portal-home-link" href="https://ngdc.cncb.ac.cn/" target="_blank" rel="noopener noreferrer">中心资源门户 <AppIcon name="external" :size="14" /></a>
       </div>
-      <div class="sidebar-footer">
-        <span class="status-dot"></span>
-        <div>调研基线 · 2026.11.06<small>目录收录 ≠ 计算运行验证</small></div>
-        <span class="version">v1.0</span>
-      </div>
-    </aside>
-    <div class="main-shell">
-      <header class="topbar">
-        <button
-          class="mobile-menu icon-button"
-          aria-label="打开导航"
-          @click="mobileOpen = !mobileOpen"
-        >
-          <AppIcon name="menu" />
-        </button>
-        <div class="breadcrumb">
-          <span>工作空间</span><span class="breadcrumb-separator">/</span
-          ><span>{{ route.meta.section }}</span>
-        </div>
-        <div class="topbar-right">
-          <span class="topbar-label">BIOINFORMATICS RESOURCE HUB</span
-          ><span class="avatar">BIO</span>
-        </div>
-      </header>
+    </header>
+    <section class="portal-banner" aria-label="当前栏目"><div class="portal-banner-inner"><p>生物数据资源服务 / {{ route.meta.section }}</p><h2>生物数据资源服务平台</h2><p>连接生物数据资源与分析工具，探索科研产出与知识发现</p></div><div class="portal-banner-art" aria-hidden="true"><span></span><span></span><span></span></div></section>
+    <div class="portal-main-shell">
       <main id="main-content" class="main-content"><slot /></main>
-      <footer class="page-footer">
+      <footer class="portal-footer">
         <span>BioPortal · 生物数据资源推荐与科研产出分析</span
         ><span>以调研为依据，连接数据与发现</span>
       </footer>
     </div>
   </div>
 </template>
-<!-- 两个业务模块共用的顶部栏、侧栏、面包屑和主内容布局。 -->
+<!-- 三个业务页面共用门户导航、栏目横幅与浅色内容布局。 -->

@@ -38,15 +38,15 @@ export function annualOption(items, resourceMode = false) {
       data: years.map(String),
       axisLine: { lineStyle: { color: "#e2ebe7" } },
       axisTick: { show: false },
-      axisLabel: { color: "#96a7a8", fontSize: 13 },
+      axisLabel: { color: "#617c80", fontSize: 13 },
     },
     yAxis: {
       type: "value",
       minInterval: 1,
       name: resourceMode ? "统计对象 / 条" : "已收录文献 / 篇",
-      nameTextStyle: { color: "#a7b3b3", fontSize: 12 },
+      nameTextStyle: { color: "#617c80", fontSize: 12 },
       splitLine: { lineStyle: { color: "#edf2ef", type: "dashed" } },
-      axisLabel: { color: "#9babad", fontSize: 13 },
+      axisLabel: { color: "#617c80", fontSize: 13 },
     },
     series: [
       {
@@ -101,7 +101,7 @@ export function distributionOption(items, resourceMode = false) {
       itemWidth: 7,
       itemHeight: 7,
       itemGap: 13,
-      textStyle: { color: "#8b9f9d", fontSize: 13 },
+      textStyle: { color: "#617c80", fontSize: 13 },
       formatter: (name) => `${name} ${counts.get(name) ?? 0}`,
     },
     series: [
@@ -143,7 +143,7 @@ export function rankingOption(items, resourceMode = false) {
     xAxis: {
       type: "value",
       minInterval: 1,
-      axisLabel: { color: "#a3b1b1", fontSize: 12 },
+      axisLabel: { color: "#617c80", fontSize: 12 },
       splitLine: { lineStyle: { color: "#eef2f0", type: "dashed" } },
     },
     yAxis: {
@@ -152,7 +152,7 @@ export function rankingOption(items, resourceMode = false) {
       axisTick: { show: false },
       axisLine: { show: false },
       axisLabel: {
-        color: "#7b9690",
+        color: "#526f73",
         fontSize: 13,
         width: 112,
         overflow: "truncate",
@@ -163,8 +163,8 @@ export function rankingOption(items, resourceMode = false) {
       {
         type: "slider", yAxisIndex: 0, start: zoomStart, end: 100, right: 7, width: 13,
         showDetail: false, showDataShadow: false, borderColor: "transparent",
-        backgroundColor: "#18201e", fillerColor: "#477f6d66",
-        handleSize: 14, handleStyle: { color: "#70ab98", borderColor: "#70ab98" },
+        backgroundColor: "#edf4f3", fillerColor: "#477f6d33",
+        handleSize: 14, handleStyle: { color: "#43877c", borderColor: "#43877c" },
       },
     ] : [],
     series: [
@@ -185,7 +185,7 @@ export function rankingOption(items, resourceMode = false) {
           show: true,
           position: "right",
           fontSize: 13,
-          color: "#8aa59a",
+          color: "#526f73",
         },
       },
     ],

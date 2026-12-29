@@ -31,10 +31,11 @@ CREATE TABLE IF NOT EXISTS research_prepared_document (
  journal_title VARCHAR(1000) COMMENT '期刊名称；无期刊或纯资源记录可为空',
  pub_year INT COMMENT '来源记录发表年份；未提供时为空',
  source_url TEXT COMMENT '来源跳转地址；无PMID或DOI时也可用于访问原始资源',
- record_kind VARCHAR(20) NOT NULL COMMENT '记录类型：PUBLICATION文献，RESOURCE无文献资源',
+ record_kind VARCHAR(20) NOT NULL COMMENT '记录类型：PUBLICATION文献，RESOURCE无文献资源，PATENT明确标记的专利',
  resource_accession VARCHAR(255) COMMENT '原始资源编号；非资源记录可为空',
  gsa_accessions TEXT COMMENT '来源保留的GSA等归档编号信息',
  bioproject_accession VARCHAR(255) COMMENT '来源保留的BioProject项目编号信息',
+ metadata_json LONGTEXT NULL COMMENT '整理时冻结的完整作者、资助项目、关键词、MeSH及资源关联JSON；旧版本未保存时为空',
  primary_flag BOOLEAN NOT NULL COMMENT '相对source_code的归属：1本库记录，0仅作为外部关联记录收录',
  content_hash CHAR(64) CHARACTER SET ascii NOT NULL COMMENT '基本信息及解析成员结果的内容摘要；用于判断是否需要生成新版本',
  seen_run BIGINT NOT NULL COMMENT '最近一次扫描确认该记录存在的整理任务ID；全量扫描据此识别失效记录',
@@ -48,7 +49,7 @@ CREATE TABLE IF NOT EXISTS research_prepared_document (
  KEY ix_prepared_scope(source_code,primary_flag,record_kind,document_key),
  KEY ix_prepared_document(document_key),
  KEY ix_prepared_doi(doi)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='整理后的来源文献或资源基本信息；按来源保留并记录历史版本，不保存完整原始JSON';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='整理后的来源文献或资源信息；按来源和修订保留基本字段、成员及详情元数据';
 CREATE TABLE IF NOT EXISTS research_prepared_identity (
  revision BIGINT NOT NULL COMMENT '所属成功整理修订号，对应research_preparation_job.id',
  doi VARCHAR(500) NOT NULL COMMENT '规范化DOI；与revision组成主键',
@@ -70,7 +71,8 @@ CREATE TABLE IF NOT EXISTS research_prepared_author (
  stat_year INT COMMENT '年份统计值；当前该维度不赋值，文献发表年份见document.pub_year',
  PRIMARY KEY(document_id,member_key),
  KEY ix_prepared_author_rank(member_key,document_key,source_code),
- KEY ix_prepared_author_source(source_code,member_key,document_key)
+ KEY ix_prepared_author_source(source_code,member_key,document_key),
+ KEY ix_prepared_author_name(author_name)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='文献与作者加机构成员关系；所有数据库共用，按来源与文献版本分别去重';
 CREATE TABLE IF NOT EXISTS research_prepared_institution (
  document_id BIGINT NOT NULL COMMENT '来源文献或资源的整理版本ID，逻辑引用research_prepared_document.id',

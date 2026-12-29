@@ -29,7 +29,7 @@
         bioproject_enrichment_status=CASE WHEN NOT(bioproject_source_hash&lt;=&gt;VALUES(bioproject_source_hash)) THEN
         'PENDING' ELSE bioproject_enrichment_status END,
         pmid=COALESCE(pmid,VALUES(pmid)),doi=COALESCE(VALUES(doi),doi),
-        title=CASE WHEN NOT(bioproject_source_hash&lt;=&gt;VALUES(bioproject_source_hash)) THEN VALUES(title) ELSE title
+        title=CASE WHEN NOT(bioproject_source_hash&lt;=&gt;VALUES(bioproject_source_hash)) THEN COALESCE(NULLIF(TRIM(VALUES(title)),''),title) ELSE title
         END,
         pub_year=COALESCE(VALUES(pub_year),pub_year),journal_title=COALESCE(NULLIF(VALUES(journal_title),''),journal_title),
         cncb_banks_json=VALUES(cncb_banks_json),bioproject_accession=VALUES(bioproject_accession),
@@ -121,7 +121,7 @@
     <!-- 更新本方法指定的记录；涉及bioproject_publication表。 -->
     <update id="retryFailed">
         UPDATE bioproject_publication SET bioproject_enrichment_status='PENDING',bioproject_enrichment_error=NULL WHERE
-        bioproject_enrichment_status='FAILED'
+        is_primary=1 AND bioproject_enrichment_status IN ('FAILED','EMPTY')
     </update>
     <!-- 更新本方法指定的记录；涉及bioproject_publication表。 -->
     <update id="resetEnrichment">

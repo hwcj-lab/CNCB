@@ -9,6 +9,9 @@ import java.util.List;
  */
 @Data
 public class PreparedScope {
+    /** PAPER仅论文、RESOURCE仅科研数据成果、PAPER_RESOURCE论文与成果、PATENT仅专利、ALL全部。 */
+    private String recordMode;
+
     /**
      * revision：整理修订号，用于固定读取的数据版本。
      */

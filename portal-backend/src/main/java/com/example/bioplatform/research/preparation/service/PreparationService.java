@@ -457,19 +457,34 @@ public class PreparationService {
         d.setSourceHash(PublicationValues.sha(d.getSourceKey()));
         d.setPmid(clean(r.getPmid()));
         d.setDoi(doi(r.getDoi()));
-        d.setRecordKind("RESOURCE".equals(r.getRecordKind()) ? "RESOURCE" : "PUBLICATION");
-        d.setDocumentKey("RESOURCE".equals(d.getRecordKind()) ? "S:" + PublicationValues.sha(code + ":" + d.getSourceKey()) : d.getPmid() != null ? "P:" + d.getPmid() : d.getDoi() != null ? "D:" + PublicationValues.sha(d.getDoi()) : "S:" + PublicationValues.sha(code + ":" + d.getSourceKey()));
+        // PATENT只接受来源适配器明确给出的类型，不根据标题或缺少PMID猜测。
+        d.setRecordKind("PATENT".equals(r.getRecordKind()) ? "PATENT" : "RESOURCE".equals(r.getRecordKind()) ? "RESOURCE" : "PUBLICATION");
+        d.setDocumentKey("PATENT".equals(d.getRecordKind()) ? "T:" + PublicationValues.sha(code + ":" + d.getSourceKey()) : "RESOURCE".equals(d.getRecordKind()) ? "S:" + PublicationValues.sha(code + ":" + d.getSourceKey()) : d.getPmid() != null ? "P:" + d.getPmid() : d.getDoi() != null ? "D:" + PublicationValues.sha(d.getDoi()) : "S:" + PublicationValues.sha(code + ":" + d.getSourceKey()));
         d.setTitle(r.getTitle());
         d.setJournalTitle(r.getJournalTitle());
         d.setPubYear(r.getPubYear());
         d.setResourceAccession(r.getResourceAccession());
         d.setGsaAccessions(r.getGsaAccessions());
         d.setBioprojectAccession(r.getBioprojectAccession());
+        var metadata = json.createObjectNode();
+        metadata.set("authors", metadataValue(r.getAuthorsJson()));
+        metadata.set("funds", metadataValue(r.getGrantsJson()));
+        metadata.set("keywords", metadataValue(r.getKeywordList()));
+        metadata.set("meshHeadings", metadataValue(r.getMeshHeadingsJson()));
+        metadata.set("cncbBanks", metadataValue(r.getCncbBanksJson()));
+        metadata.put("affiliationInfo", r.getAffiliationInfo());
+        d.setMetadataJson(metadata.toString());
         d.setPrimaryFlag(Boolean.TRUE.equals(r.getPrimaryFlag()) || membership.belongs(code, r.getCncbBanksJson(), routes));
         d.setSourceUrl("RESOURCE".equals(d.getRecordKind()) ? r.getResourceUrl() : r.getSourceUrl() != null && !r.getSourceUrl().isBlank() ? r.getSourceUrl() : PublicationLinks.external(r.getPmid(), r.getDoi(), r.getGsaAccessions(), r.getBioprojectAccession(), r.getCncbBanksJson(), json));
         d.setValidFrom(revision);
         d.setSeenRun(revision);
         return d;
+    }
+
+    private com.fasterxml.jackson.databind.JsonNode metadataValue(String value) {
+        if (value == null || value.isBlank()) return json.getNodeFactory().nullNode();
+        try { return json.readTree(value); }
+        catch (Exception e) { return json.getNodeFactory().textNode(value); }
     }
 
     /**

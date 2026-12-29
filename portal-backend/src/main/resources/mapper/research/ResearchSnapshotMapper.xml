@@ -286,9 +286,9 @@
     <!-- 创建BUILDING状态快照并回填主键。 -->
     <insert id="insertSnapshot" useGeneratedKeys="true" keyProperty="id">
         INSERT INTO research_stat_snapshot
-        (version_no,snapshot_name,status,source_codes,source_count,include_related,include_resources,started_time)
+        (version_no,snapshot_name,status,source_codes,source_count,include_related,include_resources,record_mode,started_time)
         VALUES
-        (#{versionNo},#{snapshotName},'BUILDING',#{sourceCodes},#{sourceCount},#{includeRelated},#{includeResources},#{startedTime})
+        (#{versionNo},#{snapshotName},'BUILDING',#{sourceCodes},#{sourceCount},#{includeRelated},#{includeResources},#{recordMode},#{startedTime})
     </insert>
 
     <!-- 统计数据库中仍处于BUILDING状态的快照；只要大于0就禁止再次创建。 -->

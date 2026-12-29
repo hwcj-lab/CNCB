@@ -25,7 +25,7 @@ public class SourcePublicationRecord {
      */
     private String sourceRecordKey;
     /**
-     * recordKind：记录类型：PUBLICATION文献或RESOURCE无文献资源。
+     * recordKind：PUBLICATION文献、RESOURCE无文献资源、PATENT明确的专利；缺省仍为文献。
      */
     private String recordKind = "PUBLICATION";
     /**

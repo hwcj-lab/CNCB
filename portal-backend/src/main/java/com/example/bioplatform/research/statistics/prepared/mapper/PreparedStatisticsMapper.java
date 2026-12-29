@@ -55,6 +55,12 @@ public interface PreparedStatisticsMapper {
      */
     long resources(@Param("q") PreparedScope scope);
 
+    /** 只计明确标记为PATENT的记录；空来源自然返回0。 */
+    long patents(@Param("q") PreparedScope scope);
+
+    /** 仅在BUILDING阶段保存专利分项计数，历史快照不回填。 */
+    int updatePatentCount(@Param("id") long id, @Param("count") long count);
+
     /**
      * 计算有该维度成员的去重文献数量，不是作者数、机构数或基金数。
      */

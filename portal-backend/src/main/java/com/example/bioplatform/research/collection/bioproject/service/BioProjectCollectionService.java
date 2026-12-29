@@ -28,6 +28,9 @@ public interface BioProjectCollectionService {
      */
     Map<String, Object> status();
 
+    /** 查询最近扫描中保留的项目列表信息和逐条错误，不触发重试。 */
+    Map<String, Object> issues(int limit);
+
     /**
      * 重置本来源元数据补全状态，后续任务重新领取待补全记录；不删除原始文献。
      * @return 按上述规则计算或读取的Map<String, Object>结果

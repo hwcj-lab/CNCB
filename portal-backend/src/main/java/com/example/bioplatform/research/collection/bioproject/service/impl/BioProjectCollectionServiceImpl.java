@@ -105,12 +105,13 @@ public class BioProjectCollectionServiceImpl implements BioProjectCollectionServ
             BioProjectCollectionJob job = mapper.latest();
             if (!restart && job != null && Set.of("STOPPED", "FAILED").contains(job.getStatus())) {
                 mapper.resume(job.getId());
-                mapper.retryFailed();
             } else {
                 job = new BioProjectCollectionJob();
                 job.setCacheFile(Path.of(cacheDirectory).toAbsolutePath().normalize().resolve("bioproject-" + UUID.randomUUID() + ".json").toString());
                 mapper.create(job);
             }
+            // 每轮只重排一次失败/空结果，避免同轮失败被无限领取；成功且未变化的记录不重抓。
+            mapper.retryFailed();
             long id = job.getId();
             message = restart ? "正在建立新的BIOPROJECT全量扫描" : "BIOPROJECT采集启动/恢复中";
             executor.submit(() -> run(id, request));
@@ -142,7 +143,9 @@ public class BioProjectCollectionServiceImpl implements BioProjectCollectionServ
         result.put("message", message);
         result.put("currentRecord", currentRecord);
         result.put("currentDelayMs", http.delay());
-        result.put("job", mapper.latest());
+        var job = mapper.latest();
+        result.put("job", job);
+        result.put("issueLogFile", job == null ? null : BioProjectIssueLog.path(job.getCacheFile()).toString());
         result.put("enrichmentCounts", mapper.counts());
         return result;
     }
@@ -158,19 +161,45 @@ public class BioProjectCollectionServiceImpl implements BioProjectCollectionServ
         return status();
     }
 
+    @Override
+    public Map<String, Object> issues(int limit) {
+        var job = mapper.latest();
+        if (job == null) return Map.of("total", 0, "items", List.of());
+        try { return BioProjectIssueLog.read(BioProjectIssueLog.path(job.getCacheFile()), limit, json); }
+        catch (java.io.IOException e) { throw new IllegalStateException("读取BIOPROJECT错误记录失败", e); }
+    }
+
     /**
      * 读取当前项目的完整文档，供项目出版列表与元数据解析复用。
      * @param row 本次处理的一条记录
      * @param config 本次来源或快照配置
      * @return 按上述规则计算或读取的JsonNode结果
      */
-    private JsonNode projectDocument(JsonNode row, BioProjectCollectionStartRequest config) throws Exception {
+    JsonNode projectDocument(JsonNode row, BioProjectCollectionStartRequest config, Path issues) throws Exception {
         String code = BioProjectPublicationParser.projectCode(row);
         currentRecord = code;
         message = "读取BioProject项目 " + code;
-        var project = BioProjectDocumentParser.fetch(code, json, url -> http.text(url, config.attempts(), stopped::get, v -> message = v));
+        JsonNode project;
+        try {
+            project = fetchProject(code, config);
+        } catch (InterruptedException e) {
+            throw e; // 人工停止必须保留断点，不能当成普通项目失败推进游标。
+        } catch (Exception e) {
+            if (stopped.get()) throw new InterruptedException("采集已停止");
+            BioProjectIssueLog.append(issues, "PROJECT_READ", code, row, e, json);
+            message = "项目 " + code + " 读取失败，已保留列表信息和错误，继续下一项目";
+            // 仅供读取器推进项目断点；不能写入“确认无论文”的资源观察或虚构文献。
+            var unresolved = json.createObjectNode();
+            unresolved.putArray("listPublication");
+            unresolved.put("publicationLookupFailed", true);
+            return unresolved;
+        }
         resourceObservations.bioProject(code, project);
         return project;
+    }
+
+    JsonNode fetchProject(String code, BioProjectCollectionStartRequest config) throws Exception {
+        return BioProjectDocumentParser.fetch(code, json, url -> http.text(url, config.attempts(), stopped::get, v -> message = v));
     }
 
     /**
@@ -178,12 +207,16 @@ public class BioProjectCollectionServiceImpl implements BioProjectCollectionServ
      * @param jobId 所属持久化任务或作业ID
      * @param config 本次来源或快照配置
      */
-    private void run(long jobId, BioProjectCollectionStartRequest config) {
+    void run(long jobId, BioProjectCollectionStartRequest config) {
         try {
             BioProjectCollectionJob job = mapper.latest();
             if (!Objects.equals(jobId, job.getId())) throw new IllegalStateException("BIOPROJECT作业ID已改变");
             Path file = Path.of(job.getCacheFile());
+            Path issues = BioProjectIssueLog.path(job.getCacheFile());
             String phase = job.getPhase();
+            // 先补既有缺失记录，不必等待数万项目全部扫描完；不改写原扫描阶段和项目断点。
+            if (!"ENRICH".equals(phase)) enrich(jobId, config, issues);
+            if (stopped.get()) throw new InterruptedException("采集已停止");
             if ("DOWNLOAD".equals(phase)) {
                 message = "正在读取BioProject官方项目列表";
                 if (config.projectAccessions() != null && !config.projectAccessions().isEmpty()) {
@@ -200,7 +233,7 @@ public class BioProjectCollectionServiceImpl implements BioProjectCollectionServ
                 if (!Files.isRegularFile(file))
                     throw new IllegalStateException("固定快照缓存缺失，不能续用旧索引；请调用jobs/restart建立新扫描");
                 long after = job.getNextIndex() == null ? 0 : job.getNextIndex();
-                boolean complete = BioProjectStatisticsReader.read(file, after, config.batch(), json, row -> projectDocument(row, config), (batch, next) -> {
+                boolean complete = BioProjectStatisticsReader.read(file, after, config.batch(), json, row -> projectDocument(row, config, issues), (batch, next) -> {
                     if (stopped.get()) return false;
                     importBatch(jobId, batch, next);
                     message = "BIOPROJECT列表已导入到第 " + next + " 条（项目全部出版文献）";
@@ -209,11 +242,13 @@ public class BioProjectCollectionServiceImpl implements BioProjectCollectionServ
                 if (!complete) throw new InterruptedException("列表导入已停止");
                 mapper.phase(jobId, "ENRICH");
             }
-            enrich(jobId, config);
+            enrich(jobId, config, issues);
             if (stopped.get()) throw new InterruptedException("采集已停止");
             mapper.phase(jobId, "COMPLETE");
-            mapper.finish(jobId, "SUCCESS", null);
-            message = "BIOPROJECT主文献导入及元数据补全完成；NO_PMID/EMPTY详见计数，关联文献需另启公共任务";
+            long failures = ((Number) BioProjectIssueLog.read(issues, 1, json).get("total")).longValue();
+            String summary = failures == 0 ? null : "本扫描保留 " + failures + " 条失败记录，见issues接口或 " + issues;
+            mapper.finish(jobId, failures == 0 ? "SUCCESS" : "SUCCESS_WITH_ERRORS", summary);
+            message = "BIOPROJECT扫描及补全完成" + (summary == null ? "" : "，存在单条失败") + "；NO_PMID/EMPTY详见计数，关联文献需另启公共任务";
             Files.deleteIfExists(file);
         } catch (InterruptedException e) {
             mapper.finish(jobId, "STOPPED", "人工停止；保留固定快照及已提交游标");
@@ -272,29 +307,38 @@ public class BioProjectCollectionServiceImpl implements BioProjectCollectionServ
     }
 
     /**
-     * 每批只持有有限条补全结果；成功记录及时写入，单条上游失败后停止并保存错误。
+     * 单篇失败保留已有字段及错误后继续；仅领取PENDING，同轮不反复重试失败记录。
      */
-    private void enrich(long jobId, BioProjectCollectionStartRequest config) throws Exception {
+    void enrich(long jobId, BioProjectCollectionStartRequest config, Path issues) throws Exception {
         while (!stopped.get()) {
             var tasks = mapper.pending(config.batch());
             if (tasks.isEmpty()) return;
             List<BioProjectEnrichmentWrite> results = new ArrayList<>();
-            Exception failure = null;
+            boolean interrupted = false;
             for (var task : tasks) {
                 if (stopped.get()) break;
                 currentRecord = task.getRecordKey() == null ? task.getPmid() : task.getRecordKey();
                 message = "正在补全BIOPROJECT文献 " + currentRecord;
                 try {
-                    results.add(metadata.enrich(task, config, stopped::get, v -> message = v));
+                    var enriched = metadata.enrich(task, config, stopped::get, v -> message = v);
+                    if ("EMPTY".equals(enriched.getStatus()) || "NO_PMID".equals(enriched.getStatus())) {
+                        String reason = "EMPTY".equals(enriched.getStatus()) ? "已有PMID未查到可用元数据，保留原有信息" : "来源未提供PMID，保留原有信息，不反查推断PMID";
+                        enriched.setError(reason);
+                        BioProjectIssueLog.append(issues, "METADATA", currentRecord,
+                                json.createObjectNode().put("id", task.getId()).put("pmid", task.getPmid()).put("doi", task.getDoi()).put("title", task.getTitle()),
+                                new IllegalStateException(reason), json);
+                    }
+                    results.add(enriched);
                 } catch (InterruptedException e) {
+                    interrupted = true;
                     break;
                 } catch (Exception e) {
                     var failed = BioProjectCollectionMetadataClient.fromTask(task);
                     failed.setStatus("FAILED");
                     failed.setError(abbreviate(e));
                     results.add(failed);
-                    failure = e;
-                    break;
+                    var known = json.createObjectNode().put("id", task.getId()).put("pmid", task.getPmid()).put("doi", task.getDoi()).put("title", task.getTitle());
+                    BioProjectIssueLog.append(issues, "METADATA", currentRecord, known, e, json);
                 }
             }
             if (!results.isEmpty()) transactions.executeWithoutResult(tx -> {
@@ -321,7 +365,7 @@ public class BioProjectCollectionServiceImpl implements BioProjectCollectionServ
                 integration.syncSourceKeys("BIOPROJECT", tasks.stream().filter(t -> ids.contains(t.getId())).map(t -> t.getRecordKey() != null ? t.getRecordKey() : "PMID:" + t.getPmid()).toList());
                 mapper.progress(jobId, results.size());
             });
-            if (failure != null) throw failure;
+            if (interrupted) throw new InterruptedException("采集已停止，保留未完成的补全记录");
         }
     }
 

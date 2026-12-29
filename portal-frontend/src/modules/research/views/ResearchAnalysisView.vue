@@ -1,4 +1,5 @@
 <script setup>
+import { recordModes, recordModeLabel, nonPaperMode } from "../../knowledge/utils/recordModes";
 import PreparationPanel from "../components/PreparationPanel.vue";
 const preparationReady = ref(false);
 import BioProjectCollectionPanel from "../components/BioProjectCollectionPanel.vue";
@@ -53,11 +54,11 @@ const summary = ref(null),
   yearEnd = ref(null),
   availableYears = ref([]),
   createDialogOpen = ref(false),
-  buildForm = ref({ name: "", includeRelated: false, includeResources: false });
+  buildForm = ref({ name: "", recordMode: "PAPER", includeRelated: false, includeResources: false });
 let sequence = 0;
 const router = useRouter();
 const limits = [10, 20, 30, 40, 50];
-const resourceMode = computed(() => Boolean(summary.value?.snapshot?.includeResources));
+const resourceMode = computed(() => nonPaperMode(summary.value?.snapshot));
 function rebuildCharts() {
   const toItems = (type) =>
     (allDimensions.value?.[type] || []).map((row) => ({
@@ -113,7 +114,7 @@ async function load(snapshotId = null) {
         authorCoverage: snapshot.authorCoverageCount,
         fundCoverage: snapshot.fundCoverageCount,
       },
-      message: `统计快照 v${snapshot.versionNo}，来源 ${snapshot.sourceCodes}；${snapshot.includeResources ? "文献＋无文献资源" : "仅文献"}。`,
+      message: `统计快照 v${snapshot.versionNo}，来源 ${snapshot.sourceCodes}；${recordModeLabel(snapshot)}。`,
     };
     rebuildCharts();
   } catch (e) {
@@ -269,7 +270,7 @@ async function openCreateSnapshot() {
   createDialogOpen.value = true;
   buildForm.value = {
     name: `科研统计快照 ${new Date().toLocaleString("zh-CN", { hour12: false })}`,
-    includeRelated: false, includeResources: false,
+    recordMode: "PAPER", includeRelated: false, includeResources: false,
   };
 }
 async function changeSnapshot(snapshotId) {
@@ -374,6 +375,7 @@ const sourceStatus = (s) =>
         </el-select>
       </div>
       <div class="filter-submit">
+        <el-button @click="router.push({path:'/knowledge-discovery',query:{snapshotId:selectedSnapshotId}})">对象搜索与年度趋势</el-button>
         <el-button @click="refreshPage" :loading="loading">刷新</el-button>
         <el-button v-if="summary" @click="renameCurrentSnapshot">修改名称</el-button>
         <el-button v-if="summary" type="danger" plain @click="deleteCurrentSnapshot">删除版本</el-button>
@@ -437,6 +439,7 @@ const sourceStatus = (s) =>
       <div class="chart-grid single">
         <FundAnalysis :resource-mode="resourceMode" :result="charts.funds" @select="openDimensionPapers($event, 'FUND')" />
       </div>
+      <p class="analysis-bottom">论文 {{ summary.snapshot.literatureCount || 0 }} 篇；科研数据成果 {{ summary.snapshot.resourceCount || 0 }} 条；专利 {{ summary.snapshot.patentCount || 0 }} 件。</p>
       <p class="analysis-bottom">
         统计范围：{{ summary.message }} 未知年份
         {{
@@ -555,8 +558,9 @@ const sourceStatus = (s) =>
           <el-alert title="使用已完成整理的数据，自动统计全部已接入数据库。" type="info" :closable="false" />
         </el-form-item>
         <el-form-item label="统计对象">
-          <el-radio-group v-model="buildForm.includeResources"><el-radio :value="false">仅文献</el-radio><el-radio :value="true">文献＋无文献资源</el-radio></el-radio-group>
-          <p class="form-help">资源有原生文献时只统计文献；无原生文献的资源按数据库和原库编号计一条。</p>
+          <el-select v-model="buildForm.recordMode" style="width:100%"><el-option v-for="mode in recordModes" :key="mode.value" :value="mode.value" :label="mode.label" /></el-select>
+          <p class="muted small">资源为科研数据成果；专利类型单独保留，目前无来源时计数为0。</p>
+          <p class="form-help">当前资源池保留无原生文献资源，按数据库和原库编号计一条；有原生文献的记录由论文口径统计。</p>
         </el-form-item>
         <el-form-item label="关联文献口径">
           <el-checkbox v-model="buildForm.includeRelated">

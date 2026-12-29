@@ -1,0 +1,11 @@
+timeStamp,elapsed,label,responseCode,responseMessage,threadName,dataType,success,failureMessage,bytes,sentBytes,grpThreads,allThreads,URL,Latency,IdleTime,Connect
+1797673616495,44,bioentries页面响应测试,200,,bioentries页面响应测试 1-1,text,true,,17618,204,1,1,http://192.168.164.19:9018/cms/admin/manage/bioentries,43,0,2
+1797673616726,38,bioentries页面响应测试,200,,bioentries页面响应测试 1-1,text,true,,17618,204,1,1,http://192.168.164.19:9018/cms/admin/manage/bioentries,38,0,0
+1797673616765,38,bioentries页面响应测试,200,,bioentries页面响应测试 1-1,text,true,,17618,204,1,1,http://192.168.164.19:9018/cms/admin/manage/bioentries,37,0,0
+1797673616803,39,bioentries页面响应测试,200,,bioentries页面响应测试 1-1,text,true,,17618,204,1,1,http://192.168.164.19:9018/cms/admin/manage/bioentries,38,0,0
+1797673616842,38,bioentries页面响应测试,200,,bioentries页面响应测试 1-1,text,true,,17618,204,1,1,http://192.168.164.19:9018/cms/admin/manage/bioentries,38,0,0
+1797673616880,37,bioentries页面响应测试,200,,bioentries页面响应测试 1-1,text,true,,17618,204,1,1,http://192.168.164.19:9018/cms/admin/manage/bioentries,37,0,0
+1797673616917,38,bioentries页面响应测试,200,,bioentries页面响应测试 1-1,text,true,,17618,204,1,1,http://192.168.164.19:9018/cms/admin/manage/bioentries,38,0,0
+1797673616955,40,bioentries页面响应测试,200,,bioentries页面响应测试 1-1,text,true,,17618,204,1,1,http://192.168.164.19:9018/cms/admin/manage/bioentries,38,0,0
+1797673616995,39,bioentries页面响应测试,200,,bioentries页面响应测试 1-1,text,true,,17618,204,1,1,http://192.168.164.19:9018/cms/admin/manage/bioentries,38,0,0
+1797673617034,39,bioentries页面响应测试,200,,bioentries页面响应测试 1-1,text,true,,17618,204,1,1,http://192.168.164.19:9018/cms/admin/manage/bioentries,38,0,0

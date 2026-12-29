@@ -152,6 +152,8 @@ CREATE TABLE IF NOT EXISTS research_database_topic (
  FOREIGN KEY(topic_id) REFERENCES research_topic_category(id)
 );
 CREATE TABLE IF NOT EXISTS research_stat_snapshot (
+ record_mode VARCHAR(24) NULL COMMENT '快照范围：PAPER论文、RESOURCE科研数据成果、PAPER_RESOURCE两者、PATENT专利、ALL全部；空值兼容历史开关',
+ patent_count BIGINT NOT NULL DEFAULT 0 COMMENT '明确标记为专利的去重对象数；未接入专利时为0',
  id BIGINT UNSIGNED PRIMARY KEY AUTO_INCREMENT COMMENT '统计快照主键', version_no BIGINT UNSIGNED NOT NULL UNIQUE COMMENT '单调递增统计版本', snapshot_name VARCHAR(100) COMMENT '用户可修改的快照名称', status VARCHAR(20) NOT NULL COMMENT '快照状态：BUILDING生成中、SUCCESS成功发布、FAILED失败、STOPPED已停止',
  source_codes VARCHAR(500) NOT NULL COMMENT '参与统计的来源代码', source_count INT UNSIGNED NOT NULL DEFAULT 0 COMMENT '来源数量',
  include_resources TINYINT(1) NOT NULL DEFAULT 0 COMMENT '是否纳入无原生文献资源', resource_count BIGINT NOT NULL DEFAULT 0 COMMENT '本快照纳入的无文献资源数量',

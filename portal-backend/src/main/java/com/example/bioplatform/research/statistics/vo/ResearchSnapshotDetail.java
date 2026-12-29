@@ -10,6 +10,15 @@ import java.time.LocalDateTime;
  */
 @Data
 public class ResearchSnapshotDetail {
+    /** 新快照的对象范围；旧记录为空时按历史 includeResources 开关还原。 */
+    private String recordMode;
+    /** 专利数量独立保存，没有专利来源时为0，不计入论文数。 */
+    private Long patentCount = 0L;
+
+    public String getRecordMode() {
+        return com.example.bioplatform.research.statistics.prepared.model.ResearchRecordMode.resolve(recordMode, includeResources).name();
+    }
+
     /**
      * id：本对象或持久化记录的主键标识。
      */
@@ -60,11 +69,11 @@ public class ResearchSnapshotDetail {
     }
 
     /**
-     * 根据总对象数和资源数计算文献数量，避免把资源混称为文献。
+     * 从总对象数中排除资源和专利，避免把非论文成果混称为论文。
      * @return 按上述规则计算或读取的long结果
      */
     public long getLiteratureCount() {
-        return getRecordCount() - (resourceCount == null ? 0 : resourceCount);
+        return getRecordCount() - (resourceCount == null ? 0 : resourceCount) - (patentCount == null ? 0 : patentCount);
     }
 
     /**

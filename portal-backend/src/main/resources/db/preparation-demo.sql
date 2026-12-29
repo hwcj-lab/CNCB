@@ -13,7 +13,7 @@ CREATE TABLE IF NOT EXISTS research_prepared_document (
  source_row_id BIGINT NULL,
  id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,source_code VARCHAR(40) NOT NULL,source_key VARCHAR(1000) NOT NULL,source_hash CHAR(64) NOT NULL,
  document_key VARCHAR(80) NOT NULL,pmid VARCHAR(32),doi VARCHAR(500),title TEXT,journal_title VARCHAR(1000),pub_year INT,source_url TEXT,
- record_kind VARCHAR(20) NOT NULL,resource_accession VARCHAR(255),gsa_accessions TEXT,bioproject_accession VARCHAR(255),primary_flag BOOLEAN NOT NULL,
+ record_kind VARCHAR(20) NOT NULL,resource_accession VARCHAR(255),gsa_accessions TEXT,bioproject_accession VARCHAR(255),metadata_json LONGTEXT,primary_flag BOOLEAN NOT NULL,
  content_hash CHAR(64) NOT NULL,seen_run BIGINT NOT NULL,valid_from BIGINT NOT NULL,valid_until BIGINT NULL,
  active_source_hash CHAR(64) GENERATED ALWAYS AS (CASE WHEN valid_until IS NULL THEN source_hash ELSE NULL END),
  UNIQUE KEY uk_prepared_active(source_code,active_source_hash),UNIQUE KEY uk_prepared_version(source_code,source_hash,valid_from),

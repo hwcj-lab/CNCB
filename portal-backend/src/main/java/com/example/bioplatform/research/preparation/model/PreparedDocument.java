@@ -33,7 +33,7 @@ public class PreparedDocument {
      * title：文献、资源或展示对象的标题。
      * journalTitle：文献期刊名称。
      * sourceUrl：该来源记录对应的原始访问地址。
-     * recordKind：记录类型：PUBLICATION文献或RESOURCE无文献资源。
+     * recordKind：PUBLICATION文献、RESOURCE无文献资源、PATENT明确标记的专利。
      * resourceAccession：原库资源登录号，无文献资源也据此定位。
      */
     private String pmid, doi, title, journalTitle, sourceUrl, recordKind, resourceAccession;
@@ -42,6 +42,8 @@ public class PreparedDocument {
      * bioprojectAccession：BioProject项目编号信息。
      */
     private String gsaAccessions, bioprojectAccession;
+    /** 整理时冻结的作者、机构原文、完整资助项目、关键词、MeSH和资源关联JSON，供历史详情读取。 */
+    private String metadataJson;
     /**
      * pubYear：解析后的文献发表年份，缺失时为空。
      */

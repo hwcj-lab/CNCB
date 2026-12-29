@@ -8,6 +8,13 @@ import java.util.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 class PreparedMetadataParserTest {
+ @Test void unicodeWhitespaceDoesNotCreateDuplicateInstitutionOrAuthorSignatures(){
+  var row=new SourcePublicationRecord();row.setAuthorsJson("[{\"fullName\":\"Alice\",\"institutionName\":\"Harbin Medical University\"},{\"fullName\":\"Alice\",\"institutionName\":\"Harbin Medical\u00a0University\"},{\"fullName\":\"Unknown\"}]");
+  var parsed=parser.parse(row,Map.of());
+  assertEquals(1,parsed.members().get("INSTITUTION").size());assertEquals(2,parsed.members().get("AUTHOR").size());
+  assertEquals("Harbin Medical University",parsed.members().get("AUTHOR").stream().filter(m->m.getAuthorName().equals("Unknown")).findFirst().orElseThrow().getInstitutionName());
+  assertEquals("Harbin Medical University",parsed.members().get("INSTITUTION").get(0).getDisplayName());
+ }
  final PreparedMetadataParser parser=new PreparedMetadataParser(new ObjectMapper());
  @Test void institutionsAreSeparateMembersAndMissingAuthorsAreNotMisassigned(){
   var row=new SourcePublicationRecord();row.setAuthorsJson("[{\"firstName\":\"Alice\",\"lastName\":\"Li\",\"institutionName\":\"University One; University Two\"},{\"fullName\":\"Bob\",\"institutionName\":\"University One\"},{\"fullName\":\"Unknown\"}]");

@@ -11,7 +11,7 @@
  <!-- 返回具有prepared配置且状态SUCCESS的最新快照，排除构建中和失败版本。 -->
  <select id="latestSuccess" resultType="com.example.bioplatform.research.statistics.vo.ResearchSnapshotDetail">SELECT s.* FROM research_stat_snapshot s JOIN research_prepared_snapshot p ON p.snapshot_id=s.id WHERE s.status='SUCCESS' ORDER BY s.id DESC LIMIT 1</select>
  <!-- 资源保持来源业务键；文献优先自身PMID，其次该修订无歧义DOI桥接，最后使用原document_key。 -->
- <sql id="canonicalKey">CASE WHEN d.record_kind='RESOURCE' THEN d.document_key WHEN COALESCE(d.pmid,i.pmid) IS NOT NULL THEN CONCAT('P:',COALESCE(d.pmid,i.pmid)) ELSE d.document_key END</sql>
+ <sql id="canonicalKey">CASE WHEN d.record_kind IN ('RESOURCE','PATENT') THEN d.document_key WHEN COALESCE(d.pmid,i.pmid) IS NOT NULL THEN CONCAT('P:',COALESCE(d.pmid,i.pmid)) ELSE d.document_key END</sql>
  <!-- 复用SQL片段 key：由本XML的查询引用，保持对应筛选或字段规则一致。 -->
  <sql id="key"><choose><when test="q.type == 'CATEGORY'">CONCAT(d.source_code,':',<include refid="canonicalKey"/>)</when><otherwise><include refid="canonicalKey"/></otherwise></choose></sql>
  <!-- 复用SQL片段 from：由本XML的查询引用，保持对应筛选或字段规则一致。 -->
@@ -24,7 +24,14 @@
   <choose><when test="q.sourceFilter.size()>0">AND d.source_code IN <foreach collection="q.sourceFilter" item="s" open="(" close=")" separator=",">#{s}</foreach></when><otherwise>AND 1=0</otherwise></choose>
  </if>
  <if test="!q.includeRelated">AND d.primary_flag=1</if>
- <if test="!q.includeResources">AND d.record_kind='PUBLICATION'</if>
+ <!-- 新范围与旧开关隔离：不改变未提供recordMode时原有SQL的行为。 -->
+ <choose>
+  <when test="q.recordMode == 'RESOURCE'">AND d.record_kind='RESOURCE'</when>
+  <when test="q.recordMode == 'PATENT'">AND d.record_kind='PATENT'</when>
+  <when test="q.recordMode == 'PAPER_RESOURCE'">AND d.record_kind IN ('PUBLICATION','RESOURCE')</when>
+  <when test="q.recordMode == 'ALL'">AND d.record_kind IN ('PUBLICATION','RESOURCE','PATENT')</when>
+  <otherwise><choose><when test="q.recordMode == 'PAPER' or !q.includeResources">AND d.record_kind='PUBLICATION'</when><otherwise>AND d.record_kind IN ('PUBLICATION','RESOURCE')</otherwise></choose></otherwise>
+ </choose>
  </sql>
  <!-- 复用SQL片段 memberFilter：由本XML的查询引用，保持对应筛选或字段规则一致。 -->
  <sql id="memberFilter">
@@ -50,6 +57,8 @@
  <!-- 按版本、来源及统计选项筛选document，并按统一文献键去重计数；TOTAL跨来源，分库限定来源。 -->
  <select id="count" resultType="long">SELECT COUNT(DISTINCT <include refid="key"/>) FROM <include refid="from"/> WHERE <include refid="eligible"/></select>
  <!-- 在相同统计范围下只计算RESOURCE记录，资源身份保持来源业务键。 -->
+ <select id="patents" resultType="long">SELECT COUNT(DISTINCT <include refid="key"/>) FROM <include refid="from"/> WHERE <include refid="eligible"/> AND d.record_kind='PATENT'</select>
+ <update id="updatePatentCount">UPDATE research_stat_snapshot SET patent_count=#{count} WHERE id=#{id} AND status='BUILDING'</update>
  <select id="resources" resultType="long">SELECT COUNT(DISTINCT <include refid="key"/>) FROM <include refid="from"/> WHERE <include refid="eligible"/> AND d.record_kind='RESOURCE'</select>
  <!-- 计算有该维度成员的去重文献数量，不是作者数、机构数或基金数。 -->
  <select id="coverage" resultType="long">

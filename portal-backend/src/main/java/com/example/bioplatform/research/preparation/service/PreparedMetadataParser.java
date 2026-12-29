@@ -3,6 +3,7 @@ package com.example.bioplatform.research.preparation.service;
 import com.example.bioplatform.research.collection.common.dto.SourcePublicationRecord;
 import com.example.bioplatform.research.common.PublicationMetadataProcessor;
 import com.example.bioplatform.research.common.PublicationValues;
+import com.example.bioplatform.research.common.MemberText;
 import com.example.bioplatform.research.preparation.model.PreparedMember;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -79,11 +80,15 @@ public class PreparedMetadataParser {
             for (var author : single.authors()) {
                 authors.add(author);
                 if (author.institution() != null)
-                    for (String v : author.institution().split(";\\s*")) if (!v.isBlank()) known.add(v);
+                    for (String v : author.institution().split(";\\s*")) {
+                        String name=MemberText.display(v);
+                        if(!name.isEmpty())known.add(name);
+                    }
             }
         }
         int order = 0;
         for (var author : authors) {
+            if(MemberText.display(author.name()).isEmpty())continue;
             order++;
             // 只有其他作者的已知机构唯一时才继承；存在多个不同机构则继续保留未知。
             String selected = author.institution() == null && known.size() == 1 ? known.iterator().next() : author.institution();
@@ -93,8 +98,8 @@ public class PreparedMetadataParser {
                     : selected.split(";\\s*");
             for (String institution : institutions) {
                 var m = member(author.name() + "\u001f" + institution, author.name() + (institution.isBlank() ? "" : " · " + institution));
-                m.setAuthorName(author.name());
-                m.setInstitutionName(institution.isBlank() ? null : institution);
+                m.setAuthorName(MemberText.display(author.name()));
+                m.setInstitutionName(institution.isBlank() ? null : MemberText.display(institution));
                 m.setAuthorOrder(order);
                 values.get("AUTHOR").putIfAbsent(m.getMemberKey(), m);
                 if (!institution.isBlank()) add(values, "INSTITUTION", institution);
@@ -166,8 +171,8 @@ public class PreparedMetadataParser {
      */
     private static PreparedMember member(String key, String label) {
         var m = new PreparedMember();
-        m.setMemberKey(PublicationValues.sha(key.trim().toLowerCase(Locale.ROOT).replaceAll("\\s+", " ")));
-        m.setDisplayName(label);
+        m.setMemberKey(PublicationValues.sha(MemberText.keyText(key)));
+        m.setDisplayName(MemberText.display(label));
         return m;
     }
 
@@ -178,6 +183,7 @@ public class PreparedMetadataParser {
      * @param label 成员或页面的展示文本
      */
     private static void add(Map<String, LinkedHashMap<String, PreparedMember>> values, String type, String label) {
+        if(MemberText.display(label).isEmpty())return;
         var m = member(label, label);
         values.get(type).putIfAbsent(m.getMemberKey(), m);
     }

@@ -26,8 +26,8 @@
  <update id="close">UPDATE research_prepared_document SET valid_until=#{revision} WHERE id=#{id} AND valid_until IS NULL</update>
  <!-- 写入本方法指定的记录；涉及research_prepared_document表。 -->
  <insert id="insertDocument" useGeneratedKeys="true" keyProperty="id">
- INSERT INTO research_prepared_document(source_row_id,source_code,source_key,source_hash,document_key,pmid,doi,title,pub_year,journal_title,source_url,record_kind,resource_accession,gsa_accessions,bioproject_accession,primary_flag,content_hash,seen_run,valid_from)
- VALUES(#{sourceRowId},#{sourceCode},#{sourceKey},#{sourceHash},#{documentKey},#{pmid},#{doi},#{title},#{pubYear},#{journalTitle},#{sourceUrl},#{recordKind},#{resourceAccession},#{gsaAccessions},#{bioprojectAccession},#{primaryFlag},#{contentHash},#{seenRun},#{validFrom})
+ INSERT INTO research_prepared_document(source_row_id,source_code,source_key,source_hash,document_key,pmid,doi,title,pub_year,journal_title,source_url,record_kind,resource_accession,gsa_accessions,bioproject_accession,metadata_json,primary_flag,content_hash,seen_run,valid_from)
+ VALUES(#{sourceRowId},#{sourceCode},#{sourceKey},#{sourceHash},#{documentKey},#{pmid},#{doi},#{title},#{pubYear},#{journalTitle},#{sourceUrl},#{recordKind},#{resourceAccession},#{gsaAccessions},#{bioprojectAccession},#{metadataJson},#{primaryFlag},#{contentHash},#{seenRun},#{validFrom})
  </insert>
  <!-- 五类成员各自独立写入；table来自PreparedMetadataParser维度白名单，不展开维度交叉组合。 -->
  <insert id="insertMembers">

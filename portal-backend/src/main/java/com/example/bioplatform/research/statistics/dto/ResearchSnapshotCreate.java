@@ -10,6 +10,9 @@ import java.time.LocalDateTime;
  */
 @Data
 public class ResearchSnapshotCreate {
+    /** PAPER仅论文、RESOURCE仅科研数据成果、PAPER_RESOURCE论文与成果、PATENT仅专利、ALL全部。 */
+    private String recordMode;
+
     /**
      * id：本对象或持久化记录的主键标识。
      */

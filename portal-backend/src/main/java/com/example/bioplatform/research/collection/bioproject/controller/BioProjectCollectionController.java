@@ -51,6 +51,14 @@ public class BioProjectCollectionController {
         return ApiResponse.ok(service.status());
     }
 
+    /** 人工查看失败项目的原有列表信息、项目编号、失败阶段及异常原因。 */
+    @GetMapping("/issues")
+    public ApiResponse<?> issues(@RequestParam(defaultValue = "20") int limit) {
+        if (limit < 1 || limit > 100) throw new com.example.bioplatform.common.BusinessException(
+                org.springframework.http.HttpStatus.BAD_REQUEST, "BIOPROJECT_INVALID_LIMIT", "limit须为1至100");
+        return ApiResponse.ok(service.issues(limit));
+    }
+
     /**
      * 保留文献，只重置元数据补全标记。
      */

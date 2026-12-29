@@ -101,7 +101,10 @@ public class PreparedSnapshotService implements ResearchSnapshotService {
                     row.setVersionNo(mapper.selectNextVersionNo());
                     row.setSnapshotName(request != null && request.getName() != null && !request.getName().isBlank() ? request.getName().trim() : "科研统计快照 v" + row.getVersionNo());
                     row.setIncludeRelated(request != null && Boolean.TRUE.equals(request.getIncludeRelated()));
-                    row.setIncludeResources(request != null && Boolean.TRUE.equals(request.getIncludeResources()));
+                    var mode = com.example.bioplatform.research.statistics.prepared.model.ResearchRecordMode.resolve(
+                            request == null ? null : request.getRecordMode(), request == null ? null : request.getIncludeResources());
+                    row.setRecordMode(mode.name());
+                    row.setIncludeResources(mode.includesResources());
                     row.setSourceCount(sources.size());
                     row.setSourceCodes(sources.stream().map(ResearchPublicationSourceOption::code).collect(Collectors.joining(",")));
                     row.setStartedTime(LocalDateTime.now());
@@ -199,6 +202,8 @@ public class PreparedSnapshotService implements ResearchSnapshotService {
             int topic = exact(prepared.count(q));
             checkStopped();
             // BUILDING期间汇总字段仍为初始值；所有范围聚合成功后才一次性回写并发布。
+            // 先保存类型分项，再发布SUCCESS，读者不会看到已发布但分项未完成的结果。
+            prepared.updatePatentCount(id, prepared.patents(scope(snapshot, cfg, "TOTAL")));
             mapper.markSuccess(id, total, resources, year, topic, author, institution, fund);
             message = "快照生成完成";
         } catch (Stopped ex) {
@@ -484,6 +489,7 @@ public class PreparedSnapshotService implements ResearchSnapshotService {
         q.setScope(code);
         q.setIncludeRelated(Boolean.TRUE.equals(s.getIncludeRelated()));
         q.setIncludeResources(Boolean.TRUE.equals(s.getIncludeResources()));
+        q.setRecordMode(s.getRecordMode());
         return q;
     }
 

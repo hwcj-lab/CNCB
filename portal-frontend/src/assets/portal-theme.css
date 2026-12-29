@@ -1,0 +1,111 @@
+/* 共用门户主题：浅青底、白色内容区与深青导航；仅影响展示。 */
+:root {
+  color-scheme: light;
+  color: #233f42;
+  background: #f2f7f8;
+  --surface: #fff;
+  --border: #d7e4e6;
+  --text-muted: #627b80;
+  --el-color-primary: #245f59;
+  --el-color-primary-dark-2: #194b46;
+  --el-color-primary-light-3: #658f8a;
+  --el-color-primary-light-5: #94b3af;
+  --el-color-primary-light-7: #c2d6d3;
+  --el-color-primary-light-8: #d8e5e3;
+  --el-color-primary-light-9: #edf4f3;
+  --el-bg-color: #fff;
+  --el-bg-color-page: #f2f7f8;
+  --el-fill-color-blank: #fff;
+  --el-fill-color-light: #f0f6f6;
+  --el-text-color-primary: #233f42;
+  --el-text-color-regular: #425e63;
+  --el-text-color-secondary: #627b80;
+  --el-border-color: #d0dfe1;
+  --el-border-color-light: #e0eaec;
+  --el-border-color-lighter: #eaf0f1;
+  --el-border-radius-base: 4px;
+}
+body { background: #f2f7f8; color: #233f42; }
+a { color: #246c65; }
+.portal-shell { min-height: 100vh; display: flex; flex-direction: column; }
+.skip-link { position: fixed; left: 16px; top: -80px; z-index: 100; background: #fff; padding: 12px; }
+.skip-link:focus { top: 12px; }
+.portal-header { background: #fff; border-top: 4px solid #245f59; border-bottom: 1px solid #d7e5e7; }
+.portal-header-inner { max-width: 1600px; min-height: 84px; padding: 0 32px; margin: auto; display: flex; align-items: center; gap: 28px; }
+.portal-brand { display: flex; align-items: center; gap: 12px; flex-shrink: 0; color: #245f59; }
+.portal-brand:hover { text-decoration: none; }
+.portal-brand-mark { width: 48px; height: 48px; display: grid; place-items: center; border: 2px solid #52a5a4; border-radius: 50%; color: #248e91; background: #f0f8f8; }
+.portal-brand strong { font-size: 25px; letter-spacing: .3px; }
+.portal-brand small { display: block; color: #617f82; font-size: 12px; margin-top: 2px; letter-spacing: 1px; }
+.portal-navigation { display: flex; align-self: stretch; align-items: stretch; gap: 6px; margin-left: auto; }
+.portal-navigation a { display: flex; align-items: center; gap: 8px; padding: 0 18px; color: #355458; border-bottom: 3px solid transparent; font-weight: 600; }
+.portal-navigation a:hover { text-decoration: none; background: #f0f7f6; }
+.portal-navigation a.router-link-active { color: #245f59; border-bottom-color: #245f59; background: #edf5f4; }
+.portal-home-link { display: flex; align-items: center; gap: 7px; font-size: 12px; white-space: nowrap; padding: 9px 12px; border: 1px solid #9dbfbb; border-radius: 4px; }
+.portal-menu-button { display: none; border: 1px solid #c8dcdd; color: #245f59; background: #fff; padding: 9px; border-radius: 4px; }
+.portal-banner { position: relative; overflow: hidden; background: linear-gradient(105deg,#e0eef0 0%,#c3e0e4 62%,#dbecef 100%); border-bottom: 1px solid #c5dcdf; }
+.portal-banner-inner { position: relative; z-index: 1; max-width: 1600px; margin: auto; padding: 23px 32px 29px; }
+.portal-banner-inner p { color: #476c70; font-size: 14px; }
+.portal-banner-inner p:first-child { font-size: 12px; margin-bottom: 8px; }
+.portal-banner h2 { color: #205955; font-size: 30px; letter-spacing: 1px; margin-bottom: 6px; line-height: 1.45; }
+.portal-banner-art { position: absolute; width: 430px; right: 8%; top: -110px; transform: rotate(35deg); opacity: .24; pointer-events: none; }
+.portal-banner-art span { display: block; height: 100px; margin: 15px; border: 12px solid #50a3a8; border-radius: 50%; }
+.portal-main-shell { width: 100%; flex: 1; }
+.portal-shell .main-content { max-width: 1600px; padding: 26px 32px 36px; }
+.portal-footer { border-top: 1px solid #d2e3e5; background: #e5eff1; color: #587579; padding: 23px 32px; display: flex; align-items: center; justify-content: center; gap: 28px; font-size: 12px; flex-wrap: wrap; }
+.portal-shell .page-heading h1, .portal-shell .knowledge-heading h1 { font-size: 23px; color: #245f59; }
+.portal-shell .eyebrow { display: none; }
+.portal-shell .page-heading { margin-bottom: 18px; }
+.portal-shell .main-content .knowledge-page { padding: 0; }
+.portal-shell .analysis-filter, .portal-shell .knowledge-filters { background: #fff; border: 1px solid #d7e4e6; border-radius: 5px; padding: 20px; box-shadow: 0 2px 7px #254f5505; }
+.portal-shell .filter-item label, .portal-shell .knowledge-filters label { color: #45686c; font-weight: 500; }
+.portal-shell .filter-submit { flex-wrap: wrap; }
+.portal-shell .filter-submit .el-button + .el-button { margin-left: 0; }
+.portal-shell .chart-card, .portal-shell .metric-card, .portal-shell .resource-workspace, .portal-shell .trend-panel { border-color: #d7e4e6; border-radius: 5px; background: #fff; box-shadow: 0 2px 8px #264f5505; }
+.portal-shell .chart-heading h3, .portal-shell .toolbar-label h2, .portal-shell .section-heading h2 { color: #245f59; }
+.portal-shell .chart-heading p, .portal-shell .muted, .portal-shell .analysis-bottom, .portal-shell .scope-note, .portal-shell .knowledge-heading p, .portal-shell .trend-panel p, .portal-shell .knowledge-hit p, .portal-shell .entity-chip span { color: #627b80; }
+.portal-shell .type-card { border-radius: 4px; border-color: #c9ddde; border-bottom: 3px solid #326e66; box-shadow: 2px 2px 0 #d7e7e5; }
+.portal-shell .type-card strong { font-size: 15px; color: #245f59; }
+.portal-shell .type-card small { color: #637f83; }
+.portal-shell .database-list { background: #f4f8f8; }
+.portal-shell .database-option.selected { background: #e5f1ef; }
+.portal-shell .database-option-copy strong { color: #345e60; }
+.portal-shell .tool-card { border-radius: 4px; border-color: #d8e5e7; }
+.portal-shell .tool-description, .portal-shell .relation-note, .portal-shell .database-option-copy small { color: #607b80; }
+.portal-shell .hero-stats { border-radius: 4px; background: #e8f2f2; }
+.portal-shell .hero-stats strong { color: #245f59; font-weight: 600; }
+.portal-shell .compact-alert.el-alert--info.is-light { background: #edf6f6; border-color: #d0e5e5; color: #41686b; }
+.portal-shell .knowledge-page a { color: #246c65; }
+.portal-shell .knowledge-hit { border-bottom-color: #dce7e8; }
+.portal-shell .hit-title { color: #245f59; font-weight: 600; }
+.portal-shell .entity-chip { background: #edf6f4; border-color: #b8d4ce; border-radius: 4px; }
+.portal-shell .entity-chip:hover { border-color: #245f59; background: #e2efec; }
+.portal-shell .el-tabs__item { font-size: 14px; }
+.portal-shell .el-table { --el-table-header-bg-color: #eaf3f4; --el-table-header-text-color: #355e62; --el-table-text-color: #3c5a5f; --el-table-row-hover-bg-color: #f0f7f6; font-size: 13px; }
+.portal-shell .el-button, .portal-shell .el-input__inner, .portal-shell .el-select__placeholder { font-size: 13px; }
+.portal-shell .el-input__wrapper, .portal-shell .el-select__wrapper { min-height: 36px; }
+.el-drawer, .el-dialog { color: #233f42; --el-bg-color: #fff; --el-fill-color-blank: #fff; }
+.el-drawer__header, .el-dialog__title { color: #245f59; }
+@media (max-width: 1100px) {
+  .portal-header-inner { gap: 12px; padding: 0 22px; }
+  .portal-navigation a { padding: 0 12px; font-size: 13px; }
+  .portal-home-link { display: none; }
+}
+@media (max-width: 760px) {
+  .portal-header-inner { min-height: 74px; padding: 12px 18px; flex-wrap: wrap; }
+  .portal-brand strong { font-size: 22px; }
+  .portal-brand-mark { width: 42px; height: 42px; }
+  .portal-menu-button { display: inline-flex; margin-left: auto; }
+  .portal-navigation { display: none; width: 100%; margin: 0; flex-direction: column; gap: 0; }
+  .portal-navigation.open { display: flex; }
+  .portal-navigation a { padding: 14px 12px; border-bottom-width: 1px; }
+  .portal-banner-inner { padding: 18px 20px 23px; }
+  .portal-banner h2 { font-size: 25px; }
+  .portal-banner p:last-child { font-size: 13px; max-width: 85%; }
+  .portal-shell .main-content { padding: 20px 16px 28px; }
+  .portal-shell .knowledge-filters { grid-template-columns: minmax(0,1fr); gap: 13px; padding: 16px; }
+  .portal-shell .analysis-filter { padding: 16px; }
+  .portal-shell .knowledge-heading h1, .portal-shell .page-heading h1 { font-size: 21px; }
+  .portal-footer { justify-content: flex-start; gap: 10px; padding: 20px; }
+  .portal-footer span:nth-child(2) { display: none; }
+}

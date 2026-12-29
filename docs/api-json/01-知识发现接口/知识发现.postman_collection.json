@@ -1,0 +1,1342 @@
+{
+  "info": {
+    "name": "知识发现接口",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "对应当前代码的GET接口集合。只检查HTTP与统一响应格式，不表示业务验收通过。默认快照2；请按本机数据修改集合变量。资源、专利、基金项目及工具执行边界见README。"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8080",
+      "type": "string"
+    },
+    {
+      "key": "snapshotId",
+      "value": "2",
+      "type": "string"
+    },
+    {
+      "key": "scope",
+      "value": "TOTAL",
+      "type": "string"
+    },
+    {
+      "key": "trendScope",
+      "value": "BIOSAMPLE",
+      "type": "string"
+    },
+    {
+      "key": "keyword",
+      "value": "GSA",
+      "type": "string"
+    },
+    {
+      "key": "authorQuery",
+      "value": "Xiangjian Zheng",
+      "type": "string"
+    },
+    {
+      "key": "institutionQuery",
+      "value": "Tianjin Medical University",
+      "type": "string"
+    },
+    {
+      "key": "fundQuery",
+      "value": "National Natural Science Foundation of China",
+      "type": "string"
+    },
+    {
+      "key": "authorKey",
+      "value": "13bb969b122df3e0f498a05a80f851b49a5d5e991ed830c31791954a840dfebe",
+      "type": "string"
+    },
+    {
+      "key": "institutionKey",
+      "value": "4e80a968bb8faf72e888d9211c7b76c99662f2656f3122b5c749a085734cddd3",
+      "type": "string"
+    },
+    {
+      "key": "fundKey",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "recordId",
+      "value": "P%3A36057605",
+      "type": "string"
+    },
+    {
+      "key": "databaseId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "toolId",
+      "value": "28",
+      "type": "string"
+    },
+    {
+      "key": "dimensionId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "discipline",
+      "value": "SAMPLE",
+      "type": "string"
+    },
+    {
+      "key": "dataType",
+      "value": "DNA",
+      "type": "string"
+    },
+    {
+      "key": "year",
+      "value": "2022",
+      "type": "string"
+    },
+    {
+      "key": "relationDatabaseCode",
+      "value": "BIOPROJECT",
+      "type": "string"
+    },
+    {
+      "key": "relationIdentifierType",
+      "value": "PMID",
+      "type": "string"
+    },
+    {
+      "key": "relationIdentifier",
+      "value": "36057605",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "01 范围与契约",
+      "description": "",
+      "item": [
+        {
+          "name": "现有快照列表",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/research-snapshots",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "research-snapshots"
+              ],
+              "query": []
+            },
+            "description": "手动选择SUCCESS版本填snapshotId；不自动选择最新版本，便于固定测试范围。"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP状态为200\", () => pm.response.to.have.status(200));",
+                  "let body; try { body = pm.response.json(); } catch (e) {}",
+                  "pm.test(\"响应为统一JSON封装\", () => { pm.expect(body).to.be.an(\"object\"); [\"code\", \"message\", \"data\", \"timestamp\"].forEach(k => pm.expect(body).to.have.property(k)); });",
+                  "pm.test(\"业务状态OK\", () => pm.expect(body.code).to.eql(\"OK\"));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "快照范围、类型、主题、别名词表",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/knowledge/options?snapshotId={{snapshotId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "knowledge",
+                "options"
+              ],
+              "query": [
+                {
+                  "key": "snapshotId",
+                  "value": "{{snapshotId}}"
+                }
+              ]
+            },
+            "description": "快照范围、类型、主题、别名词表"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP状态为200\", () => pm.response.to.have.status(200));",
+                  "let body; try { body = pm.response.json(); } catch (e) {}",
+                  "pm.test(\"响应为统一JSON封装\", () => { pm.expect(body).to.be.an(\"object\"); [\"code\", \"message\", \"data\", \"timestamp\"].forEach(k => pm.expect(body).to.have.property(k)); });",
+                  "pm.test(\"业务状态OK\", () => pm.expect(body.code).to.eql(\"OK\"));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "四类服务接口契约",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/knowledge/contracts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "knowledge",
+                "contracts"
+              ],
+              "query": []
+            },
+            "description": "返回地址、参数、鉴权说明及响应字段；当前工具服务是目录与官方入口。"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP状态为200\", () => pm.response.to.have.status(200));",
+                  "let body; try { body = pm.response.json(); } catch (e) {}",
+                  "pm.test(\"响应为统一JSON封装\", () => { pm.expect(body).to.be.an(\"object\"); [\"code\", \"message\", \"data\", \"timestamp\"].forEach(k => pm.expect(body).to.have.property(k)); });",
+                  "pm.test(\"业务状态OK\", () => pm.expect(body.code).to.eql(\"OK\"));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "02 统一发现",
+      "description": "",
+      "item": [
+        {
+          "name": "统一检索",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/knowledge/search?snapshotId={{snapshotId}}&scope={{scope}}&page=1&size=20&query={{keyword}}&target=ALL&sort=RELEVANCE",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "knowledge",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "snapshotId",
+                  "value": "{{snapshotId}}"
+                },
+                {
+                  "key": "scope",
+                  "value": "{{scope}}"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "size",
+                  "value": "20"
+                },
+                {
+                  "key": "query",
+                  "value": "{{keyword}}"
+                },
+                {
+                  "key": "target",
+                  "value": "ALL"
+                },
+                {
+                  "key": "sort",
+                  "value": "RELEVANCE"
+                }
+              ]
+            },
+            "description": "target=ALL/PAPER/RESOURCE/PATENT；仅返回科研成果，不混入数据库/工具目录。sort=RELEVANCE/NAME/YEAR。学科是快照冻结的数据库主题。"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP状态为200\", () => pm.response.to.have.status(200));",
+                  "let body; try { body = pm.response.json(); } catch (e) {}",
+                  "pm.test(\"响应为统一JSON封装\", () => { pm.expect(body).to.be.an(\"object\"); [\"code\", \"message\", \"data\", \"timestamp\"].forEach(k => pm.expect(body).to.have.property(k)); });",
+                  "pm.test(\"业务状态OK\", () => pm.expect(body.code).to.eql(\"OK\"));",
+                  "if (pm.response.code === 200 && body && body.code === \"OK\") { pm.collectionVariables.unset(\"recordId\"); const r=(body.data.items||[]).find(x=>[\"PAPER\",\"RESOURCE\",\"PATENT\"].includes(x.kind)); if(r) pm.collectionVariables.set(\"recordId\",encodeURIComponent(r.id)); }"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "类型与学科筛选",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/knowledge/search?snapshotId={{snapshotId}}&scope={{scope}}&page=1&size=20&target=PAPER&discipline={{discipline}}&sort=YEAR",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "knowledge",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "snapshotId",
+                  "value": "{{snapshotId}}"
+                },
+                {
+                  "key": "scope",
+                  "value": "{{scope}}"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "size",
+                  "value": "20"
+                },
+                {
+                  "key": "target",
+                  "value": "PAPER"
+                },
+                {
+                  "key": "discipline",
+                  "value": "{{discipline}}"
+                },
+                {
+                  "key": "sort",
+                  "value": "YEAR"
+                }
+              ]
+            },
+            "description": "target=ALL/PAPER/RESOURCE/PATENT；仅返回科研成果，不混入数据库/工具目录。sort=RELEVANCE/NAME/YEAR。学科是快照冻结的数据库主题。"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP状态为200\", () => pm.response.to.have.status(200));",
+                  "let body; try { body = pm.response.json(); } catch (e) {}",
+                  "pm.test(\"响应为统一JSON封装\", () => { pm.expect(body).to.be.an(\"object\"); [\"code\", \"message\", \"data\", \"timestamp\"].forEach(k => pm.expect(body).to.have.property(k)); });",
+                  "pm.test(\"业务状态OK\", () => pm.expect(body.code).to.eql(\"OK\"));",
+                  "if (pm.response.code === 200 && body && body.code === \"OK\") { pm.collectionVariables.unset(\"recordId\"); const r=(body.data.items||[]).find(x=>[\"PAPER\",\"RESOURCE\",\"PATENT\"].includes(x.kind)); if(r) pm.collectionVariables.set(\"recordId\",encodeURIComponent(r.id)); }"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "来源数据库数据类型筛选",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/knowledge/search?snapshotId={{snapshotId}}&scope={{scope}}&page=1&size=20&target=PAPER&dataType={{dataType}}&sort=NAME",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "knowledge",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "snapshotId",
+                  "value": "{{snapshotId}}"
+                },
+                {
+                  "key": "scope",
+                  "value": "{{scope}}"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "size",
+                  "value": "20"
+                },
+                {
+                  "key": "target",
+                  "value": "PAPER"
+                },
+                {
+                  "key": "dataType",
+                  "value": "{{dataType}}"
+                },
+                {
+                  "key": "sort",
+                  "value": "NAME"
+                }
+              ]
+            },
+            "description": "target=ALL/PAPER/RESOURCE/PATENT；仅返回科研成果，不混入数据库/工具目录。sort=RELEVANCE/NAME/YEAR。学科是快照冻结的数据库主题。"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP状态为200\", () => pm.response.to.have.status(200));",
+                  "let body; try { body = pm.response.json(); } catch (e) {}",
+                  "pm.test(\"响应为统一JSON封装\", () => { pm.expect(body).to.be.an(\"object\"); [\"code\", \"message\", \"data\", \"timestamp\"].forEach(k => pm.expect(body).to.have.property(k)); });",
+                  "pm.test(\"业务状态OK\", () => pm.expect(body.code).to.eql(\"OK\"));",
+                  "if (pm.response.code === 200 && body && body.code === \"OK\") { pm.collectionVariables.unset(\"recordId\"); const r=(body.data.items||[]).find(x=>[\"PAPER\",\"RESOURCE\",\"PATENT\"].includes(x.kind)); if(r) pm.collectionVariables.set(\"recordId\",encodeURIComponent(r.id)); }"
+                ]
+              }
+            }
+          ],
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "03 对象搜索与年度趋势",
+      "description": "",
+      "item": [
+        {
+          "name": "AUTHOR",
+          "description": "",
+          "item": [
+            {
+              "name": "AUTHOR完整对象搜索",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/knowledge/entities/AUTHOR?snapshotId={{snapshotId}}&scope={{trendScope}}&sort=COUNT&page=1&size=20&authorName={{authorQuery}}&institutionName={{institutionQuery}}&authorMatch=EXACT",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "knowledge",
+                    "entities",
+                    "AUTHOR"
+                  ],
+                  "query": [
+                    {
+                      "key": "snapshotId",
+                      "value": "{{snapshotId}}"
+                    },
+                    {
+                      "key": "scope",
+                      "value": "{{trendScope}}"
+                    },
+                    {
+                      "key": "sort",
+                      "value": "COUNT"
+                    },
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "size",
+                      "value": "20"
+                    },
+                    {
+                      "key": "authorName",
+                      "value": "{{authorQuery}}"
+                    },
+                    {
+                      "key": "institutionName",
+                      "value": "{{institutionQuery}}"
+                    },
+                    {
+                      "key": "authorMatch",
+                      "value": "EXACT"
+                    }
+                  ]
+                },
+                "description": "读取完整整理成员，不受Top50限制。AUTHOR支持authorName＋institutionName，AND匹配同一署名行；authorMatch默认EXACT，CONTAINS为姓名片段。FUND按资助方。先执行本接口，再执行同类型趋势。"
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP状态为200\", () => pm.response.to.have.status(200));",
+                      "let body; try { body = pm.response.json(); } catch (e) {}",
+                      "pm.test(\"响应为统一JSON封装\", () => { pm.expect(body).to.be.an(\"object\"); [\"code\", \"message\", \"data\", \"timestamp\"].forEach(k => pm.expect(body).to.have.property(k)); });",
+                      "pm.test(\"业务状态OK\", () => pm.expect(body.code).to.eql(\"OK\"));",
+                      "if (pm.response.code === 200 && body && body.code === \"OK\") { pm.collectionVariables.unset(\"authorKey\"); const r=(body.data.items||[])[0]; if(r) pm.collectionVariables.set(\"authorKey\",r.key); }"
+                    ]
+                  }
+                }
+              ],
+              "response": []
+            },
+            {
+              "name": "AUTHOR年度趋势",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/knowledge/entities/AUTHOR/{{authorKey}}/trend?snapshotId={{snapshotId}}&scope={{trendScope}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "knowledge",
+                    "entities",
+                    "AUTHOR",
+                    "{{authorKey}}",
+                    "trend"
+                  ],
+                  "query": [
+                    {
+                      "key": "snapshotId",
+                      "value": "{{snapshotId}}"
+                    },
+                    {
+                      "key": "scope",
+                      "value": "{{trendScope}}"
+                    }
+                  ]
+                },
+                "description": "key由前面的同类型对象搜索写入；scope须保持一致。指标为年度去重产出量，不是综合科研能力评分。"
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP状态为200\", () => pm.response.to.have.status(200));",
+                      "let body; try { body = pm.response.json(); } catch (e) {}",
+                      "pm.test(\"响应为统一JSON封装\", () => { pm.expect(body).to.be.an(\"object\"); [\"code\", \"message\", \"data\", \"timestamp\"].forEach(k => pm.expect(body).to.have.property(k)); });",
+                      "pm.test(\"业务状态OK\", () => pm.expect(body.code).to.eql(\"OK\"));"
+                    ]
+                  }
+                }
+              ],
+              "response": []
+            },
+            {
+              "name": "AUTHOR成果列表",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/knowledge/entities/AUTHOR/{{authorKey}}/records?snapshotId={{snapshotId}}&scope={{trendScope}}&page=1&size=10",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "knowledge",
+                    "entities",
+                    "AUTHOR",
+                    "{{authorKey}}",
+                    "records"
+                  ],
+                  "query": [
+                    {
+                      "key": "snapshotId",
+                      "value": "{{snapshotId}}"
+                    },
+                    {
+                      "key": "scope",
+                      "value": "{{trendScope}}"
+                    },
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "size",
+                      "value": "10"
+                    }
+                  ]
+                },
+                "description": "key由前面的同类型对象搜索写入；scope须保持一致。指标为年度去重产出量，不是综合科研能力评分。"
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP状态为200\", () => pm.response.to.have.status(200));",
+                      "let body; try { body = pm.response.json(); } catch (e) {}",
+                      "pm.test(\"响应为统一JSON封装\", () => { pm.expect(body).to.be.an(\"object\"); [\"code\", \"message\", \"data\", \"timestamp\"].forEach(k => pm.expect(body).to.have.property(k)); });",
+                      "pm.test(\"业务状态OK\", () => pm.expect(body.code).to.eql(\"OK\"));"
+                    ]
+                  }
+                }
+              ],
+              "response": []
+            },
+            {
+              "name": "AUTHOR单年成果",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/knowledge/entities/AUTHOR/{{authorKey}}/records?snapshotId={{snapshotId}}&scope={{trendScope}}&page=1&size=10&fromYear={{year}}&toYear={{year}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "knowledge",
+                    "entities",
+                    "AUTHOR",
+                    "{{authorKey}}",
+                    "records"
+                  ],
+                  "query": [
+                    {
+                      "key": "snapshotId",
+                      "value": "{{snapshotId}}"
+                    },
+                    {
+                      "key": "scope",
+                      "value": "{{trendScope}}"
+                    },
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "size",
+                      "value": "10"
+                    },
+                    {
+                      "key": "fromYear",
+                      "value": "{{year}}"
+                    },
+                    {
+                      "key": "toYear",
+                      "value": "{{year}}"
+                    }
+                  ]
+                },
+                "description": "key由前面的同类型对象搜索写入；scope须保持一致。指标为年度去重产出量，不是综合科研能力评分。"
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP状态为200\", () => pm.response.to.have.status(200));",
+                      "let body; try { body = pm.response.json(); } catch (e) {}",
+                      "pm.test(\"响应为统一JSON封装\", () => { pm.expect(body).to.be.an(\"object\"); [\"code\", \"message\", \"data\", \"timestamp\"].forEach(k => pm.expect(body).to.have.property(k)); });",
+                      "pm.test(\"业务状态OK\", () => pm.expect(body.code).to.eql(\"OK\"));"
+                    ]
+                  }
+                }
+              ],
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "INSTITUTION",
+          "description": "",
+          "item": [
+            {
+              "name": "INSTITUTION完整对象搜索",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/knowledge/entities/INSTITUTION?snapshotId={{snapshotId}}&scope={{trendScope}}&sort=COUNT&page=1&size=20",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "knowledge",
+                    "entities",
+                    "INSTITUTION"
+                  ],
+                  "query": [
+                    {
+                      "key": "snapshotId",
+                      "value": "{{snapshotId}}"
+                    },
+                    {
+                      "key": "scope",
+                      "value": "{{trendScope}}"
+                    },
+                    {
+                      "key": "sort",
+                      "value": "COUNT"
+                    },
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "size",
+                      "value": "20"
+                    }
+                  ]
+                },
+                "description": "读取完整整理成员，不受Top50限制。AUTHOR支持authorName＋institutionName，AND匹配同一署名行；authorMatch默认EXACT，CONTAINS为姓名片段。FUND按资助方。先执行本接口，再执行同类型趋势。"
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP状态为200\", () => pm.response.to.have.status(200));",
+                      "let body; try { body = pm.response.json(); } catch (e) {}",
+                      "pm.test(\"响应为统一JSON封装\", () => { pm.expect(body).to.be.an(\"object\"); [\"code\", \"message\", \"data\", \"timestamp\"].forEach(k => pm.expect(body).to.have.property(k)); });",
+                      "pm.test(\"业务状态OK\", () => pm.expect(body.code).to.eql(\"OK\"));",
+                      "if (pm.response.code === 200 && body && body.code === \"OK\") { pm.collectionVariables.unset(\"institutionKey\"); const r=(body.data.items||[])[0]; if(r) pm.collectionVariables.set(\"institutionKey\",r.key); }"
+                    ]
+                  }
+                }
+              ],
+              "response": []
+            },
+            {
+              "name": "INSTITUTION年度趋势",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/knowledge/entities/INSTITUTION/{{institutionKey}}/trend?snapshotId={{snapshotId}}&scope={{trendScope}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "knowledge",
+                    "entities",
+                    "INSTITUTION",
+                    "{{institutionKey}}",
+                    "trend"
+                  ],
+                  "query": [
+                    {
+                      "key": "snapshotId",
+                      "value": "{{snapshotId}}"
+                    },
+                    {
+                      "key": "scope",
+                      "value": "{{trendScope}}"
+                    }
+                  ]
+                },
+                "description": "key由前面的同类型对象搜索写入；scope须保持一致。指标为年度去重产出量，不是综合科研能力评分。"
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP状态为200\", () => pm.response.to.have.status(200));",
+                      "let body; try { body = pm.response.json(); } catch (e) {}",
+                      "pm.test(\"响应为统一JSON封装\", () => { pm.expect(body).to.be.an(\"object\"); [\"code\", \"message\", \"data\", \"timestamp\"].forEach(k => pm.expect(body).to.have.property(k)); });",
+                      "pm.test(\"业务状态OK\", () => pm.expect(body.code).to.eql(\"OK\"));"
+                    ]
+                  }
+                }
+              ],
+              "response": []
+            },
+            {
+              "name": "INSTITUTION成果列表",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/knowledge/entities/INSTITUTION/{{institutionKey}}/records?snapshotId={{snapshotId}}&scope={{trendScope}}&page=1&size=10",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "knowledge",
+                    "entities",
+                    "INSTITUTION",
+                    "{{institutionKey}}",
+                    "records"
+                  ],
+                  "query": [
+                    {
+                      "key": "snapshotId",
+                      "value": "{{snapshotId}}"
+                    },
+                    {
+                      "key": "scope",
+                      "value": "{{trendScope}}"
+                    },
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "size",
+                      "value": "10"
+                    }
+                  ]
+                },
+                "description": "key由前面的同类型对象搜索写入；scope须保持一致。指标为年度去重产出量，不是综合科研能力评分。"
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP状态为200\", () => pm.response.to.have.status(200));",
+                      "let body; try { body = pm.response.json(); } catch (e) {}",
+                      "pm.test(\"响应为统一JSON封装\", () => { pm.expect(body).to.be.an(\"object\"); [\"code\", \"message\", \"data\", \"timestamp\"].forEach(k => pm.expect(body).to.have.property(k)); });",
+                      "pm.test(\"业务状态OK\", () => pm.expect(body.code).to.eql(\"OK\"));"
+                    ]
+                  }
+                }
+              ],
+              "response": []
+            },
+            {
+              "name": "INSTITUTION单年成果",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/knowledge/entities/INSTITUTION/{{institutionKey}}/records?snapshotId={{snapshotId}}&scope={{trendScope}}&page=1&size=10&fromYear={{year}}&toYear={{year}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "knowledge",
+                    "entities",
+                    "INSTITUTION",
+                    "{{institutionKey}}",
+                    "records"
+                  ],
+                  "query": [
+                    {
+                      "key": "snapshotId",
+                      "value": "{{snapshotId}}"
+                    },
+                    {
+                      "key": "scope",
+                      "value": "{{trendScope}}"
+                    },
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "size",
+                      "value": "10"
+                    },
+                    {
+                      "key": "fromYear",
+                      "value": "{{year}}"
+                    },
+                    {
+                      "key": "toYear",
+                      "value": "{{year}}"
+                    }
+                  ]
+                },
+                "description": "key由前面的同类型对象搜索写入；scope须保持一致。指标为年度去重产出量，不是综合科研能力评分。"
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP状态为200\", () => pm.response.to.have.status(200));",
+                      "let body; try { body = pm.response.json(); } catch (e) {}",
+                      "pm.test(\"响应为统一JSON封装\", () => { pm.expect(body).to.be.an(\"object\"); [\"code\", \"message\", \"data\", \"timestamp\"].forEach(k => pm.expect(body).to.have.property(k)); });",
+                      "pm.test(\"业务状态OK\", () => pm.expect(body.code).to.eql(\"OK\"));"
+                    ]
+                  }
+                }
+              ],
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "FUND",
+          "description": "",
+          "item": [
+            {
+              "name": "FUND完整对象搜索",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/knowledge/entities/FUND?snapshotId={{snapshotId}}&scope={{trendScope}}&sort=COUNT&page=1&size=20",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "knowledge",
+                    "entities",
+                    "FUND"
+                  ],
+                  "query": [
+                    {
+                      "key": "snapshotId",
+                      "value": "{{snapshotId}}"
+                    },
+                    {
+                      "key": "scope",
+                      "value": "{{trendScope}}"
+                    },
+                    {
+                      "key": "sort",
+                      "value": "COUNT"
+                    },
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "size",
+                      "value": "20"
+                    }
+                  ]
+                },
+                "description": "读取完整整理成员，不受Top50限制。AUTHOR支持authorName＋institutionName，AND匹配同一署名行；authorMatch默认EXACT，CONTAINS为姓名片段。FUND按资助方。先执行本接口，再执行同类型趋势。"
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP状态为200\", () => pm.response.to.have.status(200));",
+                      "let body; try { body = pm.response.json(); } catch (e) {}",
+                      "pm.test(\"响应为统一JSON封装\", () => { pm.expect(body).to.be.an(\"object\"); [\"code\", \"message\", \"data\", \"timestamp\"].forEach(k => pm.expect(body).to.have.property(k)); });",
+                      "pm.test(\"业务状态OK\", () => pm.expect(body.code).to.eql(\"OK\"));",
+                      "if (pm.response.code === 200 && body && body.code === \"OK\") { pm.collectionVariables.unset(\"fundKey\"); const r=(body.data.items||[])[0]; if(r) pm.collectionVariables.set(\"fundKey\",r.key); }"
+                    ]
+                  }
+                }
+              ],
+              "response": []
+            },
+            {
+              "name": "FUND年度趋势",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/knowledge/entities/FUND/{{fundKey}}/trend?snapshotId={{snapshotId}}&scope={{trendScope}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "knowledge",
+                    "entities",
+                    "FUND",
+                    "{{fundKey}}",
+                    "trend"
+                  ],
+                  "query": [
+                    {
+                      "key": "snapshotId",
+                      "value": "{{snapshotId}}"
+                    },
+                    {
+                      "key": "scope",
+                      "value": "{{trendScope}}"
+                    }
+                  ]
+                },
+                "description": "key由前面的同类型对象搜索写入；scope须保持一致。指标为年度去重产出量，不是综合科研能力评分。"
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP状态为200\", () => pm.response.to.have.status(200));",
+                      "let body; try { body = pm.response.json(); } catch (e) {}",
+                      "pm.test(\"响应为统一JSON封装\", () => { pm.expect(body).to.be.an(\"object\"); [\"code\", \"message\", \"data\", \"timestamp\"].forEach(k => pm.expect(body).to.have.property(k)); });",
+                      "pm.test(\"业务状态OK\", () => pm.expect(body.code).to.eql(\"OK\"));"
+                    ]
+                  }
+                }
+              ],
+              "response": []
+            },
+            {
+              "name": "FUND成果列表",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/knowledge/entities/FUND/{{fundKey}}/records?snapshotId={{snapshotId}}&scope={{trendScope}}&page=1&size=10",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "knowledge",
+                    "entities",
+                    "FUND",
+                    "{{fundKey}}",
+                    "records"
+                  ],
+                  "query": [
+                    {
+                      "key": "snapshotId",
+                      "value": "{{snapshotId}}"
+                    },
+                    {
+                      "key": "scope",
+                      "value": "{{trendScope}}"
+                    },
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "size",
+                      "value": "10"
+                    }
+                  ]
+                },
+                "description": "key由前面的同类型对象搜索写入；scope须保持一致。指标为年度去重产出量，不是综合科研能力评分。"
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP状态为200\", () => pm.response.to.have.status(200));",
+                      "let body; try { body = pm.response.json(); } catch (e) {}",
+                      "pm.test(\"响应为统一JSON封装\", () => { pm.expect(body).to.be.an(\"object\"); [\"code\", \"message\", \"data\", \"timestamp\"].forEach(k => pm.expect(body).to.have.property(k)); });",
+                      "pm.test(\"业务状态OK\", () => pm.expect(body.code).to.eql(\"OK\"));"
+                    ]
+                  }
+                }
+              ],
+              "response": []
+            },
+            {
+              "name": "FUND单年成果",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/knowledge/entities/FUND/{{fundKey}}/records?snapshotId={{snapshotId}}&scope={{trendScope}}&page=1&size=10&fromYear={{year}}&toYear={{year}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "knowledge",
+                    "entities",
+                    "FUND",
+                    "{{fundKey}}",
+                    "records"
+                  ],
+                  "query": [
+                    {
+                      "key": "snapshotId",
+                      "value": "{{snapshotId}}"
+                    },
+                    {
+                      "key": "scope",
+                      "value": "{{trendScope}}"
+                    },
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "size",
+                      "value": "10"
+                    },
+                    {
+                      "key": "fromYear",
+                      "value": "{{year}}"
+                    },
+                    {
+                      "key": "toYear",
+                      "value": "{{year}}"
+                    }
+                  ]
+                },
+                "description": "key由前面的同类型对象搜索写入；scope须保持一致。指标为年度去重产出量，不是综合科研能力评分。"
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP状态为200\", () => pm.response.to.have.status(200));",
+                      "let body; try { body = pm.response.json(); } catch (e) {}",
+                      "pm.test(\"响应为统一JSON封装\", () => { pm.expect(body).to.be.an(\"object\"); [\"code\", \"message\", \"data\", \"timestamp\"].forEach(k => pm.expect(body).to.have.property(k)); });",
+                      "pm.test(\"业务状态OK\", () => pm.expect(body.code).to.eql(\"OK\"));"
+                    ]
+                  }
+                }
+              ],
+              "response": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "04 详情及关联",
+      "description": "",
+      "item": [
+        {
+          "name": "成果元数据详情及来源",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/knowledge/records/{{recordId}}?snapshotId={{snapshotId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "knowledge",
+                "records",
+                "{{recordId}}"
+              ],
+              "query": [
+                {
+                  "key": "snapshotId",
+                  "value": "{{snapshotId}}"
+                }
+              ]
+            },
+            "description": "recordId是搜索返回id的URL编码值，不是原始表自增ID。默认样本标题/年份缺失，正式验收应换完整样本。来源业务键用于关联查询。"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP状态为200\", () => pm.response.to.have.status(200));",
+                  "let body; try { body = pm.response.json(); } catch (e) {}",
+                  "pm.test(\"响应为统一JSON封装\", () => { pm.expect(body).to.be.an(\"object\"); [\"code\", \"message\", \"data\", \"timestamp\"].forEach(k => pm.expect(body).to.have.property(k)); });",
+                  "pm.test(\"业务状态OK\", () => pm.expect(body.code).to.eql(\"OK\"));",
+                  "if (pm.response.code === 200 && body && body.code === \"OK\") { const s=(body.data.sources||[])[0]; if(s){const k=s.sourceKey||\"\",p=k.indexOf(\":\"),t=k.slice(0,p);pm.collectionVariables.set(\"relationDatabaseCode\",s.sourceCode);pm.collectionVariables.set(\"relationIdentifierType\",t===\"PAPER\"?\"PAPER_ID\":[\"PMID\",\"DOI\"].includes(t)?t:\"SOURCE_KEY\");pm.collectionVariables.set(\"relationIdentifier\",[\"PAPER\",\"PMID\",\"DOI\"].includes(t)?k.slice(p+1):k);} }"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "按真实来源业务键查询关联文献",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/collection/publication-relations/publications?databaseCode={{relationDatabaseCode}}&identifierType={{relationIdentifierType}}&identifier={{relationIdentifier}}&page=1&size=100",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "collection",
+                "publication-relations",
+                "publications"
+              ],
+              "query": [
+                {
+                  "key": "databaseCode",
+                  "value": "{{relationDatabaseCode}}"
+                },
+                {
+                  "key": "identifierType",
+                  "value": "{{relationIdentifierType}}"
+                },
+                {
+                  "key": "identifier",
+                  "value": "{{relationIdentifier}}"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "size",
+                  "value": "100"
+                }
+              ]
+            },
+            "description": "先执行成果详情以提取真实sourceKey。无关联结果不表示已通过关联目标导航测试；关系为当前已采集关系。"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP状态为200\", () => pm.response.to.have.status(200));",
+                  "let body; try { body = pm.response.json(); } catch (e) {}",
+                  "pm.test(\"响应为统一JSON封装\", () => { pm.expect(body).to.be.an(\"object\"); [\"code\", \"message\", \"data\", \"timestamp\"].forEach(k => pm.expect(body).to.have.property(k)); });",
+                  "pm.test(\"业务状态OK\", () => pm.expect(body.code).to.eql(\"OK\"));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        }
+      ]
+    }
+  ]
+}

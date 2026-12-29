@@ -1,0 +1,106 @@
+[
+  {
+    "id": "004-2a",
+    "caption": "快照2全部结果、筛选前分面"
+  },
+  {
+    "id": "004-2b",
+    "caption": "分类筛选后计数"
+  },
+  {
+    "id": "004-3",
+    "caption": "分类导航与名称排序"
+  },
+  {
+    "id": "004-1a",
+    "caption": "主名称检索：包括真实超时状态（若出现）"
+  },
+  {
+    "id": "004-1b",
+    "caption": "别名检索：包括真实超时状态（若出现）"
+  },
+  {
+    "id": "004-4",
+    "caption": "人员优先检索实际页面"
+  },
+  {
+    "id": "004-4-AUTHOR",
+    "caption": "完整对象搜索 AUTHOR"
+  },
+  {
+    "id": "004-4-INSTITUTION",
+    "caption": "完整对象搜索 INSTITUTION"
+  },
+  {
+    "id": "004-4-FUND",
+    "caption": "完整对象搜索 FUND"
+  },
+  {
+    "id": "005-1-PAPER",
+    "caption": "类型论文；快照2仅论文"
+  },
+  {
+    "id": "005-1-RESOURCE",
+    "caption": "类型科研数据成果；快照2仅论文"
+  },
+  {
+    "id": "005-1-PATENT",
+    "caption": "类型专利；快照2仅论文"
+  },
+  {
+    "id": "008-1",
+    "caption": "四类服务接口契约页面"
+  },
+  {
+    "id": "008-4",
+    "caption": "统一调用标准页面"
+  },
+  {
+    "id": "008-2-database",
+    "caption": "数据库与工具推荐页面"
+  },
+  {
+    "id": "008-3",
+    "caption": "数据库关联工具服务入口"
+  },
+  {
+    "id": "005-3",
+    "caption": "科研快照统计总览"
+  },
+  {
+    "id": "004-2a-recheck",
+    "caption": "串行复核：统一发现成功结果与分面"
+  },
+  {
+    "id": "005-2",
+    "caption": "来源及关联查询真实结果"
+  },
+  {
+    "id": "008-2-entity",
+    "caption": "真实论文实体详情"
+  },
+  {
+    "id": "004-2-scoped",
+    "caption": "快照2，限定BioSample来源"
+  },
+  {
+    "id": "004-4-AUTHOR-scoped",
+    "caption": "快照2 BioSample来源：对象列表 作者＋机构"
+  },
+  {
+    "id": "005-4-AUTHOR",
+    "caption": "快照2 BioSample来源：真实年度趋势 作者＋机构"
+  },
+  {
+    "id": "004-4-INSTITUTION-scoped",
+    "caption": "快照2 BioSample来源：对象列表 机构"
+  },
+  {
+    "id": "005-4-INSTITUTION",
+    "caption": "快照2 BioSample来源：真实年度趋势 机构"
+  },
+  {
+    "id": "004-4-FUND-scoped",
+    "caption": "快照2 BioSample来源：对象列表 基金资助方"
+  }
+]

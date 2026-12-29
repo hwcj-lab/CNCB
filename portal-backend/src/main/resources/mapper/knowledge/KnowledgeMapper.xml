@@ -1,0 +1,216 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.bioplatform.knowledge.mapper.KnowledgeMapper">
+    <!-- 成功快照是所有科研结果的版本边界；没有成功快照时成果列表为空。 -->
+    <select id="snapshot" resultType="com.example.bioplatform.knowledge.model.DiscoverySnapshot">
+        SELECT s.id,p.preparation_revision
+        revision,p.source_names_json,p.topic_scopes_json,s.record_mode,s.include_related,s.include_resources
+        FROM research_stat_snapshot s JOIN research_prepared_snapshot p ON p.snapshot_id=s.id
+        WHERE s.status='SUCCESS' <if test="id != null">AND s.id=#{id}</if> ORDER BY s.id DESC LIMIT 1
+    </select>
+    <sql id="baseFrom">
+        <include refid="com.example.bioplatform.research.statistics.prepared.mapper.PreparedStatisticsMapper.from"/>
+    </sql>
+    <sql id="baseEligible">
+        <include refid="com.example.bioplatform.research.statistics.prepared.mapper.PreparedStatisticsMapper.eligible"/>
+    </sql>
+    <sql id="canonical">
+        <include
+                refid="com.example.bioplatform.research.statistics.prepared.mapper.PreparedStatisticsMapper.canonicalKey"/>
+    </sql>
+    <sql id="documentWords">
+        <if test="q.tokens.size()>0">AND (<foreach collection="q.tokens" item="word" separator=" OR ">
+            LOWER(COALESCE(d.title,'')) LIKE CONCAT('%',#{word},'%') ESCAPE '!' OR LOWER(COALESCE(d.pmid,'')) LIKE
+            CONCAT('%',#{word},'%') ESCAPE '!' OR LOWER(COALESCE(d.doi,'')) LIKE CONCAT('%',#{word},'%') ESCAPE '!' OR
+            LOWER(COALESCE(d.resource_accession,'')) LIKE CONCAT('%',#{word},'%') ESCAPE '!'
+            OR EXISTS(SELECT 1 FROM research_prepared_author a WHERE a.document_id=d.id AND LOWER(a.display_name) LIKE
+            CONCAT('%',#{word},'%') ESCAPE '!')
+            OR EXISTS(SELECT 1 FROM research_prepared_institution a WHERE a.document_id=d.id AND LOWER(a.display_name)
+            LIKE CONCAT('%',#{word},'%') ESCAPE '!')
+            OR EXISTS(SELECT 1 FROM research_prepared_fund a WHERE a.document_id=d.id AND LOWER(a.display_name) LIKE
+            CONCAT('%',#{word},'%') ESCAPE '!')
+            OR EXISTS(SELECT 1 FROM research_prepared_topic a WHERE a.document_id=d.id AND LOWER(a.display_name) LIKE
+            CONCAT('%',#{word},'%') ESCAPE '!')
+        </foreach>)
+        </if>
+    </sql>
+    <!-- 与MemberText一致，仅统一Unicode空白和大小写；二进制排序防止把不同重音拼写误合并。 -->
+    <sql id="normalizedText">LOWER(TRIM(REGEXP_REPLACE(COALESCE(${expr},''),
+        <choose><when test="_databaseId == 'mysql'">'[[:space:]]+'</when><otherwise>'(?U)\s+'</otherwise></choose>, ' ')))
+        <if test="_databaseId == 'mysql'">COLLATE utf8mb4_bin</if>
+    </sql>
+    <sql id="memberIdentity">
+        <choose><when test="q.entityTable == 'research_prepared_author'">
+            CASE WHEN <include refid="normalizedText"><property name="expr" value="m.author_name"/></include>=''
+            THEN <include refid="normalizedText"><property name="expr" value="m.display_name"/></include>
+            WHEN <include refid="normalizedText"><property name="expr" value="m.institution_name"/></include>=''
+            THEN <include refid="normalizedText"><property name="expr" value="m.author_name"/></include>
+            ELSE CONCAT(<include refid="normalizedText"><property name="expr" value="m.author_name"/></include>,CHAR(31),
+            <include refid="normalizedText"><property name="expr" value="m.institution_name"/></include>) END
+        </when><otherwise><include refid="normalizedText"><property name="expr" value="m.display_name"/></include></otherwise></choose>
+    </sql>
+    <sql id="selectedMemberKeys">
+        <choose><when test="q.entityKeys.size()>0">m.member_key IN <foreach collection="q.entityKeys" item="k" open="(" close=")" separator=",">#{k}</foreach></when>
+        <otherwise>m.member_key=#{q.entityKey}</otherwise></choose>
+    </sql>
+    <!-- 每种维度通过EXISTS限定成员，不交叉JOIN作者、机构、基金，避免计数膨胀。 -->
+    <sql id="entityFilter">
+        <if test="q.entityTable != null and q.entityKey != null">AND EXISTS(SELECT 1 FROM ${q.entityTable} e WHERE
+            e.document_id=d.id AND
+            <choose><when test="q.entityKeys.size()>0">e.member_key IN <foreach collection="q.entityKeys" item="k" open="(" close=")" separator=",">#{k}</foreach></when>
+            <otherwise>e.member_key=#{q.entityKey}</otherwise></choose>)
+        </if>
+    </sql>
+    <sql id="yearFilter">
+        <if test="q.fromYear != null">AND x.stat_year &gt;=#{q.fromYear}</if>
+        <if test="q.toYear != null">AND x.stat_year &lt;=#{q.toYear}</if>
+    </sql>
+    <sql id="documentTarget">
+        <if test="q.target == 'PAPER'">AND d.record_kind='PUBLICATION'</if>
+        <if test="q.target == 'RESOURCE'">AND d.record_kind='RESOURCE'</if>
+        <if test="q.target == 'PATENT'">AND d.record_kind='PATENT'</if>
+    </sql>
+    <sql id="documentGroups">
+        <!-- 同一论文跨来源合并时忽略空白标题，避免一个来源的空串盖过另一来源的有效标题。 -->
+        SELECT
+        <include refid="canonical"/>
+        record_id,MIN(d.record_kind) record_kind,MIN(NULLIF(TRIM(d.title),'')) title,MIN(d.source_url) url,
+        GROUP_CONCAT(DISTINCT d.source_code) source_codes,MIN(d.pmid) pmid,MIN(d.doi) doi,MIN(d.resource_accession)
+        resource_accession,
+        MIN(CASE WHEN d.pub_year &gt; 0 THEN d.pub_year ELSE NULL END) stat_year
+        FROM
+        <include refid="baseFrom"/>
+        WHERE
+        <include refid="baseEligible"/>
+        <include refid="documentTarget"/>
+        <if test="q.recordId != null">AND<include refid="canonical"/>=#{q.recordId}
+        </if>
+        <include refid="documentWords"/>
+        <include refid="entityFilter"/>
+        GROUP BY
+        <include refid="canonical"/>
+    </sql>
+    <!-- 统一发现仅检索快照成果；数据库和工具分别由原有目录接口提供。 -->
+ <sql id="rows">
+  <choose><when test="q.sources.size()>0">
+   SELECT x.record_id id,CASE WHEN x.record_kind='PUBLICATION' THEN 'PAPER' ELSE x.record_kind END kind,
+   x.title,x.url,x.stat_year,x.source_codes,x.pmid,x.doi,x.resource_accession,
+   CASE WHEN #{q.term} != '' AND LOWER(x.title)=LOWER(#{q.term}) THEN 0 ELSE 1 END match_rank
+   FROM (<include refid="documentGroups"/>) x WHERE 1=1 <include refid="yearFilter"/>
+  </when><otherwise>
+   SELECT NULL id,NULL kind,NULL title,NULL url,NULL stat_year,NULL source_codes,NULL pmid,NULL doi,NULL resource_accession,0 match_rank WHERE 1=0
+  </otherwise></choose>
+ </sql>
+ <select id="search" resultType="com.example.bioplatform.knowledge.model.DiscoveryHit">
+        SELECT z.id,z.kind,z.title,z.url,z.stat_year AS `year`,z.source_codes,z.pmid,z.doi,z.resource_accession FROM (
+        <include refid="rows"/>) z ORDER BY
+        <choose>
+            <when test="q.sort == 'YEAR'">z.stat_year DESC,</when>
+            <when test="q.sort == 'RELEVANCE'">z.match_rank ASC,</when>
+        </choose>
+        CASE WHEN NULLIF(TRIM(z.title),'') IS NULL THEN 1 ELSE 0 END ASC,z.title ASC,z.id ASC LIMIT #{q.size} OFFSET
+        #{q.offset}
+    </select>
+    <select id="count" resultType="long">SELECT COUNT(*) FROM (<include refid="rows"/>) z
+    </select>
+    <select id="kinds" resultType="com.example.bioplatform.knowledge.model.DiscoveryFacet">
+        SELECT z.kind code,COUNT(*)
+        count FROM (<include refid="rows"/>) z GROUP BY z.kind
+    </select>
+    <select id="dataTypes" resultType="com.example.bioplatform.knowledge.model.DiscoveryFacet">
+        SELECT code,name FROM
+        data_type WHERE is_visible=TRUE AND status='ENABLED' ORDER BY sort_order,id
+    </select>
+    <select id="databaseNamesForType" resultType="string">SELECT DISTINCT b.name FROM database_resource b JOIN
+        database_data_type dt ON dt.database_id=b.id JOIN data_type t ON t.id=dt.data_type_id WHERE t.code=#{type} AND
+        b.is_visible=TRUE AND b.status='ENABLED'
+    </select>
+    <sql id="memberWords">
+        <if test="q.tokens.size()>0">AND (<foreach collection="q.tokens" item="word" separator=" OR ">
+            <include refid="normalizedText"><property name="expr" value="m.display_name"/></include> LIKE CONCAT('%',#{word},'%') ESCAPE '!'</foreach>)
+        </if>
+        <if test="q.authorName != null">AND
+            <choose><when test="q.authorExact">
+                <!-- MySQL作者字段使用大小写不敏感排序规则，直接等值比较以使用姓名索引。 -->
+                <choose><when test="_databaseId == 'mysql'">m.author_name=#{q.authorName}</when><otherwise>LOWER(m.author_name)=#{q.authorName}</otherwise></choose>
+            </when><otherwise>LOWER(COALESCE(m.author_name,'')) LIKE CONCAT('%',#{q.authorName},'%') ESCAPE '!'</otherwise></choose>
+        </if>
+        <if test="q.institutionName != null">AND <include refid="normalizedText"><property name="expr" value="m.institution_name"/></include> LIKE CONCAT('%',#{q.institutionName},'%') ESCAPE '!'</if>
+    </sql>
+    <!-- 有文字条件时先物化命中成员行。DISTINCT阻止MySQL将子查询合并回大表连接，
+         STRAIGHT_JOIN保证先处理小候选集合；不先分页，保持全局去重计数和排序。 -->
+    <sql id="entityFrom">
+        <choose><when test="q.tokens.size()>0 or q.authorName != null or q.institutionName != null">
+            (SELECT DISTINCT m.document_id,m.member_key,m.display_name,m.author_name,m.institution_name
+             FROM ${q.entityTable} m WHERE 1=1 <include refid="memberWords"/>) m
+            <choose><when test="_databaseId == 'mysql'">STRAIGHT_JOIN</when><otherwise>JOIN</otherwise></choose>
+            research_prepared_document d ON d.id=m.document_id
+            LEFT JOIN research_prepared_identity i ON i.revision=#{q.revision} AND i.doi=d.doi
+        </when><otherwise>
+            <include refid="baseFrom"/> JOIN ${q.entityTable} m ON m.document_id=d.id
+        </otherwise></choose>
+    </sql>
+    <!-- 先按规范身份分组并去重论文，再计算总对象数及分页；不按页面行数推断总数。 -->
+    <sql id="entityYearKeys">
+        SELECT <include refid="memberIdentity"/> identity_key,<include refid="canonical"/> record_id
+        FROM <include refid="entityFrom"/> WHERE <include refid="baseEligible"/><include refid="documentTarget"/>
+        GROUP BY <include refid="memberIdentity"/>,<include refid="canonical"/>
+        HAVING 1=1
+        <if test="q.fromYear != null">AND MIN(CASE WHEN d.pub_year>0 THEN d.pub_year ELSE NULL END)&gt;=#{q.fromYear}</if>
+        <if test="q.toYear != null">AND MIN(CASE WHEN d.pub_year>0 THEN d.pub_year ELSE NULL END)&lt;=#{q.toYear}</if>
+    </sql>
+    <sql id="entityGroups">
+        SELECT MIN(m.member_key) `key`,MIN(m.display_name) name,MIN(m.author_name) author_name,
+        MIN(m.institution_name) institution_name,GROUP_CONCAT(DISTINCT d.source_code) source_codes,
+        GROUP_CONCAT(DISTINCT m.member_key) member_keys,COUNT(DISTINCT m.member_key) alias_count,
+        COUNT(DISTINCT <include refid="canonical"/>) count
+        FROM <include refid="entityFrom"/> WHERE <include refid="baseEligible"/><include refid="documentTarget"/>
+        <!-- 年份按同一对象的规范论文键选取，与该对象趋势/穿透一致，不再全库重扫关键词。 -->
+        <if test="q.fromYear != null or q.toYear != null">AND
+            (<include refid="memberIdentity"/>,<include refid="canonical"/>) IN (<include refid="entityYearKeys"/>)</if>
+        GROUP BY <include refid="memberIdentity"/>
+    </sql>
+    <select id="entities" resultType="com.example.bioplatform.knowledge.model.DiscoveryEntity">
+        SELECT g.*,COUNT(*) OVER() total_count FROM (<include refid="entityGroups"/>) g
+        ORDER BY CASE WHEN LOWER(g.name)=LOWER(#{q.term}) OR LOWER(g.author_name)=LOWER(#{q.term}) THEN 0 ELSE 1 END,
+        <if test="q.sort == 'COUNT' or q.sort == 'RELEVANCE'">g.count DESC,</if>
+        g.name ASC,g.`key` ASC LIMIT #{q.size} OFFSET #{q.offset}
+    </select>
+    <select id="entityTotal" resultType="long">SELECT COUNT(*) FROM (<include refid="entityGroups"/>) g</select>
+    <select id="entityAliasKeys" resultType="string">
+        SELECT DISTINCT m.member_key FROM ${q.entityTable} m WHERE <include refid="memberIdentity"/>=#{q.entityIdentity}
+    </select>
+    <select id="entity" resultType="com.example.bioplatform.knowledge.model.DiscoveryEntity">
+        SELECT MIN(m.member_key) `key`,MIN(m.display_name) name,MIN(m.author_name) author_name,
+        MIN(m.institution_name) institution_name,GROUP_CONCAT(DISTINCT d.source_code) source_codes
+        FROM <include refid="baseFrom"/> JOIN ${q.entityTable} m ON m.document_id=d.id
+        WHERE <include refid="baseEligible"/><include refid="documentTarget"/> AND <include refid="selectedMemberKeys"/>
+        GROUP BY <include refid="memberIdentity"/>
+    </select>
+    <select id="trend" resultType="com.example.bioplatform.knowledge.model.DiscoveryYear">
+        SELECT x.stat_year AS `year`,COUNT(*) count FROM (<include refid="documentGroups"/>) x WHERE x.stat_year IS NOT
+        NULL
+        <include refid="yearFilter"/>
+        GROUP BY x.stat_year ORDER BY x.stat_year
+    </select>
+    <select id="entityCount" resultType="long">SELECT COUNT(*) FROM (<include refid="documentGroups"/>) x WHERE 1=1
+        <include refid="yearFilter"/>
+    </select>
+    <select id="recordSources" resultType="com.example.bioplatform.knowledge.model.DiscoverySource">
+        SELECT d.id document_id,d.source_code,d.source_key,d.record_kind,d.pmid,d.doi,d.source_url,
+        d.title,d.pub_year,d.journal_title,d.resource_accession,d.gsa_accessions,d.bioproject_accession,d.primary_flag,d.metadata_json
+        FROM
+        <include refid="baseFrom"/>
+        WHERE
+        <include refid="baseEligible"/>
+        AND<include refid="canonical"/>=#{q.recordId} ORDER BY d.source_code,d.id
+    </select>
+    <!-- 来源文档ID已由同一快照详情查询限定，成员查询直接使用文档索引，不重复全库扫描。 -->
+    <select id="recordMembers" resultType="com.example.bioplatform.knowledge.model.DiscoveryEntity">
+        SELECT MIN(m.member_key) `key`,MIN(m.display_name) name,MIN(m.author_name) author_name,
+        MIN(m.institution_name) institution_name,GROUP_CONCAT(DISTINCT m.source_code) source_codes
+        FROM ${q.entityTable} m WHERE m.document_id IN
+        <foreach collection="q.documentIds" item="id" open="(" close=")" separator=",">#{id}</foreach>
+        GROUP BY <include refid="memberIdentity"/> ORDER BY MIN(m.author_order),name,`key`
+    </select>
+</mapper>

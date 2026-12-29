@@ -1,0 +1,10 @@
+[
+  ["DNA", "脱氧核糖核酸", "deoxyribonucleic acid"],
+  ["RNA", "核糖核酸", "ribonucleic acid"],
+  ["protein", "蛋白质"],
+  ["genome", "基因组"],
+  ["GSA", "Genome Sequence Archive"],
+  ["GWH", "Genome Warehouse"],
+  ["BioProject", "生物项目"],
+  ["BioSample", "生物样本"]
+]

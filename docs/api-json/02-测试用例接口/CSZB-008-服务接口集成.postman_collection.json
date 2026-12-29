@@ -1,0 +1,632 @@
+{
+  "info": {
+    "name": "6.2.1.4.1 / CSZB-008 服务接口集成",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "对应当前代码的GET接口集合。只检查HTTP与统一响应格式，不表示业务验收通过。默认快照2；请按本机数据修改集合变量。资源、专利、基金项目及工具执行边界见README。"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8080",
+      "type": "string"
+    },
+    {
+      "key": "snapshotId",
+      "value": "2",
+      "type": "string"
+    },
+    {
+      "key": "scope",
+      "value": "TOTAL",
+      "type": "string"
+    },
+    {
+      "key": "trendScope",
+      "value": "BIOSAMPLE",
+      "type": "string"
+    },
+    {
+      "key": "keyword",
+      "value": "GSA",
+      "type": "string"
+    },
+    {
+      "key": "authorQuery",
+      "value": "Xiangjian Zheng",
+      "type": "string"
+    },
+    {
+      "key": "institutionQuery",
+      "value": "Tianjin Medical University",
+      "type": "string"
+    },
+    {
+      "key": "fundQuery",
+      "value": "National Natural Science Foundation of China",
+      "type": "string"
+    },
+    {
+      "key": "authorKey",
+      "value": "13bb969b122df3e0f498a05a80f851b49a5d5e991ed830c31791954a840dfebe",
+      "type": "string"
+    },
+    {
+      "key": "institutionKey",
+      "value": "4e80a968bb8faf72e888d9211c7b76c99662f2656f3122b5c749a085734cddd3",
+      "type": "string"
+    },
+    {
+      "key": "fundKey",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "recordId",
+      "value": "P%3A36057605",
+      "type": "string"
+    },
+    {
+      "key": "databaseId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "toolId",
+      "value": "28",
+      "type": "string"
+    },
+    {
+      "key": "dimensionId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "discipline",
+      "value": "SAMPLE",
+      "type": "string"
+    },
+    {
+      "key": "dataType",
+      "value": "DNA",
+      "type": "string"
+    },
+    {
+      "key": "year",
+      "value": "2022",
+      "type": "string"
+    },
+    {
+      "key": "relationDatabaseCode",
+      "value": "BIOPROJECT",
+      "type": "string"
+    },
+    {
+      "key": "relationIdentifierType",
+      "value": "PMID",
+      "type": "string"
+    },
+    {
+      "key": "relationIdentifier",
+      "value": "36057605",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "步骤1 四类契约",
+      "description": "",
+      "item": [
+        {
+          "name": "四类服务接口契约",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/knowledge/contracts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "knowledge",
+                "contracts"
+              ],
+              "query": []
+            },
+            "description": "返回地址、参数、鉴权说明及响应字段；当前工具服务是目录与官方入口。"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP状态为200\", () => pm.response.to.have.status(200));",
+                  "let body; try { body = pm.response.json(); } catch (e) {}",
+                  "pm.test(\"响应为统一JSON封装\", () => { pm.expect(body).to.be.an(\"object\"); [\"code\", \"message\", \"data\", \"timestamp\"].forEach(k => pm.expect(body).to.have.property(k)); });",
+                  "pm.test(\"业务状态OK\", () => pm.expect(body.code).to.eql(\"OK\"));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "OpenAPI定义",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v3/api-docs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v3",
+                "api-docs"
+              ],
+              "query": []
+            },
+            "description": "OpenAPI定义"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+                  "pm.test(\"OpenAPI定义\",()=>pm.expect(pm.response.json()).to.have.property(\"openapi\"));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "步骤2 数据库与实体",
+      "description": "",
+      "item": [
+        {
+          "name": "数据库列表",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/databases",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "databases"
+              ],
+              "query": []
+            },
+            "description": "数据库列表"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP状态为200\", () => pm.response.to.have.status(200));",
+                  "let body; try { body = pm.response.json(); } catch (e) {}",
+                  "pm.test(\"响应为统一JSON封装\", () => { pm.expect(body).to.be.an(\"object\"); [\"code\", \"message\", \"data\", \"timestamp\"].forEach(k => pm.expect(body).to.have.property(k)); });",
+                  "pm.test(\"业务状态OK\", () => pm.expect(body.code).to.eql(\"OK\"));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "数据库详情",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/databases/{{databaseId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "databases",
+                "{{databaseId}}"
+              ],
+              "query": []
+            },
+            "description": "数据库详情"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP状态为200\", () => pm.response.to.have.status(200));",
+                  "let body; try { body = pm.response.json(); } catch (e) {}",
+                  "pm.test(\"响应为统一JSON封装\", () => { pm.expect(body).to.be.an(\"object\"); [\"code\", \"message\", \"data\", \"timestamp\"].forEach(k => pm.expect(body).to.have.property(k)); });",
+                  "pm.test(\"业务状态OK\", () => pm.expect(body.code).to.eql(\"OK\"));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "实体样本发现",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/knowledge/search?snapshotId={{snapshotId}}&scope={{scope}}&page=1&size=20&target=PAPER",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "knowledge",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "snapshotId",
+                  "value": "{{snapshotId}}"
+                },
+                {
+                  "key": "scope",
+                  "value": "{{scope}}"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "size",
+                  "value": "20"
+                },
+                {
+                  "key": "target",
+                  "value": "PAPER"
+                }
+              ]
+            },
+            "description": "target=ALL/PAPER/RESOURCE/PATENT；仅返回科研成果，不混入数据库/工具目录。sort=RELEVANCE/NAME/YEAR。学科是快照冻结的数据库主题。"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP状态为200\", () => pm.response.to.have.status(200));",
+                  "let body; try { body = pm.response.json(); } catch (e) {}",
+                  "pm.test(\"响应为统一JSON封装\", () => { pm.expect(body).to.be.an(\"object\"); [\"code\", \"message\", \"data\", \"timestamp\"].forEach(k => pm.expect(body).to.have.property(k)); });",
+                  "pm.test(\"业务状态OK\", () => pm.expect(body.code).to.eql(\"OK\"));",
+                  "if (pm.response.code === 200 && body && body.code === \"OK\") { pm.collectionVariables.unset(\"recordId\"); const r=(body.data.items||[]).find(x=>[\"PAPER\",\"RESOURCE\",\"PATENT\"].includes(x.kind)); if(r) pm.collectionVariables.set(\"recordId\",encodeURIComponent(r.id)); }"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "成果元数据详情及来源",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/knowledge/records/{{recordId}}?snapshotId={{snapshotId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "knowledge",
+                "records",
+                "{{recordId}}"
+              ],
+              "query": [
+                {
+                  "key": "snapshotId",
+                  "value": "{{snapshotId}}"
+                }
+              ]
+            },
+            "description": "recordId是搜索返回id的URL编码值，不是原始表自增ID。默认样本标题/年份缺失，正式验收应换完整样本。来源业务键用于关联查询。"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP状态为200\", () => pm.response.to.have.status(200));",
+                  "let body; try { body = pm.response.json(); } catch (e) {}",
+                  "pm.test(\"响应为统一JSON封装\", () => { pm.expect(body).to.be.an(\"object\"); [\"code\", \"message\", \"data\", \"timestamp\"].forEach(k => pm.expect(body).to.have.property(k)); });",
+                  "pm.test(\"业务状态OK\", () => pm.expect(body.code).to.eql(\"OK\"));",
+                  "if (pm.response.code === 200 && body && body.code === \"OK\") { const s=(body.data.sources||[])[0]; if(s){const k=s.sourceKey||\"\",p=k.indexOf(\":\"),t=k.slice(0,p);pm.collectionVariables.set(\"relationDatabaseCode\",s.sourceCode);pm.collectionVariables.set(\"relationIdentifierType\",t===\"PAPER\"?\"PAPER_ID\":[\"PMID\",\"DOI\"].includes(t)?t:\"SOURCE_KEY\");pm.collectionVariables.set(\"relationIdentifier\",[\"PAPER\",\"PMID\",\"DOI\"].includes(t)?k.slice(p+1):k);} }"
+                ]
+              }
+            }
+          ],
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "步骤3 工具与集成检索",
+      "description": "工具元数据服务，不表示提交或执行远端算法。",
+      "item": [
+        {
+          "name": "数据库关联工具",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/databases/{{databaseId}}/tools",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "databases",
+                "{{databaseId}}",
+                "tools"
+              ],
+              "query": []
+            },
+            "description": "数据库关联工具"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP状态为200\", () => pm.response.to.have.status(200));",
+                  "let body; try { body = pm.response.json(); } catch (e) {}",
+                  "pm.test(\"响应为统一JSON封装\", () => { pm.expect(body).to.be.an(\"object\"); [\"code\", \"message\", \"data\", \"timestamp\"].forEach(k => pm.expect(body).to.have.property(k)); });",
+                  "pm.test(\"业务状态OK\", () => pm.expect(body.code).to.eql(\"OK\"));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "工具详情",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tools/{{toolId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tools",
+                "{{toolId}}"
+              ],
+              "query": []
+            },
+            "description": "工具详情"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP状态为200\", () => pm.response.to.have.status(200));",
+                  "let body; try { body = pm.response.json(); } catch (e) {}",
+                  "pm.test(\"响应为统一JSON封装\", () => { pm.expect(body).to.be.an(\"object\"); [\"code\", \"message\", \"data\", \"timestamp\"].forEach(k => pm.expect(body).to.have.property(k)); });",
+                  "pm.test(\"业务状态OK\", () => pm.expect(body.code).to.eql(\"OK\"));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "集成检索",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/knowledge/search?snapshotId={{snapshotId}}&scope={{scope}}&page=1&size=20&query={{keyword}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "knowledge",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "snapshotId",
+                  "value": "{{snapshotId}}"
+                },
+                {
+                  "key": "scope",
+                  "value": "{{scope}}"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "size",
+                  "value": "20"
+                },
+                {
+                  "key": "query",
+                  "value": "{{keyword}}"
+                }
+              ]
+            },
+            "description": "target=ALL/PAPER/RESOURCE/PATENT；仅返回科研成果，不混入数据库/工具目录。sort=RELEVANCE/NAME/YEAR。学科是快照冻结的数据库主题。"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP状态为200\", () => pm.response.to.have.status(200));",
+                  "let body; try { body = pm.response.json(); } catch (e) {}",
+                  "pm.test(\"响应为统一JSON封装\", () => { pm.expect(body).to.be.an(\"object\"); [\"code\", \"message\", \"data\", \"timestamp\"].forEach(k => pm.expect(body).to.have.property(k)); });",
+                  "pm.test(\"业务状态OK\", () => pm.expect(body.code).to.eql(\"OK\"));",
+                  "if (pm.response.code === 200 && body && body.code === \"OK\") { pm.collectionVariables.unset(\"recordId\"); const r=(body.data.items||[]).find(x=>[\"PAPER\",\"RESOURCE\",\"PATENT\"].includes(x.kind)); if(r) pm.collectionVariables.set(\"recordId\",encodeURIComponent(r.id)); }"
+                ]
+              }
+            }
+          ],
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "步骤4 统一规范与错误响应",
+      "description": "",
+      "item": [
+        {
+          "name": "四类服务接口契约",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/knowledge/contracts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "knowledge",
+                "contracts"
+              ],
+              "query": []
+            },
+            "description": "返回地址、参数、鉴权说明及响应字段；当前工具服务是目录与官方入口。"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP状态为200\", () => pm.response.to.have.status(200));",
+                  "let body; try { body = pm.response.json(); } catch (e) {}",
+                  "pm.test(\"响应为统一JSON封装\", () => { pm.expect(body).to.be.an(\"object\"); [\"code\", \"message\", \"data\", \"timestamp\"].forEach(k => pm.expect(body).to.have.property(k)); });",
+                  "pm.test(\"业务状态OK\", () => pm.expect(body.code).to.eql(\"OK\"));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "非法target返回400",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/knowledge/search?target=INVALID",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "knowledge",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "target",
+                  "value": "INVALID"
+                }
+              ]
+            },
+            "description": "非法target返回400"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP状态为400\", () => pm.response.to.have.status(400));",
+                  "let body; try { body = pm.response.json(); } catch (e) {}",
+                  "pm.test(\"响应为统一JSON封装\", () => { pm.expect(body).to.be.an(\"object\"); [\"code\", \"message\", \"data\", \"timestamp\"].forEach(k => pm.expect(body).to.have.property(k)); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        }
+      ]
+    }
+  ]
+}

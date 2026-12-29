@@ -1,0 +1,813 @@
+{
+  "info": {
+    "name": "6.2.1.2.1 / CSZB-004 知识挖掘分析",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "对应当前代码的GET接口集合。只检查HTTP与统一响应格式，不表示业务验收通过。默认快照2；请按本机数据修改集合变量。资源、专利、基金项目及工具执行边界见README。"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8080",
+      "type": "string"
+    },
+    {
+      "key": "snapshotId",
+      "value": "2",
+      "type": "string"
+    },
+    {
+      "key": "scope",
+      "value": "TOTAL",
+      "type": "string"
+    },
+    {
+      "key": "trendScope",
+      "value": "BIOSAMPLE",
+      "type": "string"
+    },
+    {
+      "key": "keyword",
+      "value": "GSA",
+      "type": "string"
+    },
+    {
+      "key": "authorQuery",
+      "value": "Xiangjian Zheng",
+      "type": "string"
+    },
+    {
+      "key": "institutionQuery",
+      "value": "Tianjin Medical University",
+      "type": "string"
+    },
+    {
+      "key": "fundQuery",
+      "value": "National Natural Science Foundation of China",
+      "type": "string"
+    },
+    {
+      "key": "authorKey",
+      "value": "13bb969b122df3e0f498a05a80f851b49a5d5e991ed830c31791954a840dfebe",
+      "type": "string"
+    },
+    {
+      "key": "institutionKey",
+      "value": "4e80a968bb8faf72e888d9211c7b76c99662f2656f3122b5c749a085734cddd3",
+      "type": "string"
+    },
+    {
+      "key": "fundKey",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "recordId",
+      "value": "P%3A36057605",
+      "type": "string"
+    },
+    {
+      "key": "databaseId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "toolId",
+      "value": "28",
+      "type": "string"
+    },
+    {
+      "key": "dimensionId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "discipline",
+      "value": "SAMPLE",
+      "type": "string"
+    },
+    {
+      "key": "dataType",
+      "value": "DNA",
+      "type": "string"
+    },
+    {
+      "key": "year",
+      "value": "2022",
+      "type": "string"
+    },
+    {
+      "key": "relationDatabaseCode",
+      "value": "BIOPROJECT",
+      "type": "string"
+    },
+    {
+      "key": "relationIdentifierType",
+      "value": "PMID",
+      "type": "string"
+    },
+    {
+      "key": "relationIdentifier",
+      "value": "36057605",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "步骤1 主名称与别名扩展",
+      "description": "",
+      "item": [
+        {
+          "name": "快照范围、类型、主题、别名词表",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/knowledge/options?snapshotId={{snapshotId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "knowledge",
+                "options"
+              ],
+              "query": [
+                {
+                  "key": "snapshotId",
+                  "value": "{{snapshotId}}"
+                }
+              ]
+            },
+            "description": "快照范围、类型、主题、别名词表"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP状态为200\", () => pm.response.to.have.status(200));",
+                  "let body; try { body = pm.response.json(); } catch (e) {}",
+                  "pm.test(\"响应为统一JSON封装\", () => { pm.expect(body).to.be.an(\"object\"); [\"code\", \"message\", \"data\", \"timestamp\"].forEach(k => pm.expect(body).to.have.property(k)); });",
+                  "pm.test(\"业务状态OK\", () => pm.expect(body.code).to.eql(\"OK\"));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "主名称GSA",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/knowledge/search?snapshotId={{snapshotId}}&scope={{scope}}&page=1&size=20&query=GSA",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "knowledge",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "snapshotId",
+                  "value": "{{snapshotId}}"
+                },
+                {
+                  "key": "scope",
+                  "value": "{{scope}}"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "size",
+                  "value": "20"
+                },
+                {
+                  "key": "query",
+                  "value": "GSA"
+                }
+              ]
+            },
+            "description": "target=ALL/PAPER/RESOURCE/PATENT；仅返回科研成果，不混入数据库/工具目录。sort=RELEVANCE/NAME/YEAR。学科是快照冻结的数据库主题。"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP状态为200\", () => pm.response.to.have.status(200));",
+                  "let body; try { body = pm.response.json(); } catch (e) {}",
+                  "pm.test(\"响应为统一JSON封装\", () => { pm.expect(body).to.be.an(\"object\"); [\"code\", \"message\", \"data\", \"timestamp\"].forEach(k => pm.expect(body).to.have.property(k)); });",
+                  "pm.test(\"业务状态OK\", () => pm.expect(body.code).to.eql(\"OK\"));",
+                  "if (pm.response.code === 200 && body && body.code === \"OK\") { pm.collectionVariables.unset(\"recordId\"); const r=(body.data.items||[]).find(x=>[\"PAPER\",\"RESOURCE\",\"PATENT\"].includes(x.kind)); if(r) pm.collectionVariables.set(\"recordId\",encodeURIComponent(r.id)); }"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "别名Genome Sequence Archive",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/knowledge/search?snapshotId={{snapshotId}}&scope={{scope}}&page=1&size=20&query=Genome%20Sequence%20Archive",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "knowledge",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "snapshotId",
+                  "value": "{{snapshotId}}"
+                },
+                {
+                  "key": "scope",
+                  "value": "{{scope}}"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "size",
+                  "value": "20"
+                },
+                {
+                  "key": "query",
+                  "value": "Genome Sequence Archive"
+                }
+              ]
+            },
+            "description": "target=ALL/PAPER/RESOURCE/PATENT；仅返回科研成果，不混入数据库/工具目录。sort=RELEVANCE/NAME/YEAR。学科是快照冻结的数据库主题。"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP状态为200\", () => pm.response.to.have.status(200));",
+                  "let body; try { body = pm.response.json(); } catch (e) {}",
+                  "pm.test(\"响应为统一JSON封装\", () => { pm.expect(body).to.be.an(\"object\"); [\"code\", \"message\", \"data\", \"timestamp\"].forEach(k => pm.expect(body).to.have.property(k)); });",
+                  "pm.test(\"业务状态OK\", () => pm.expect(body.code).to.eql(\"OK\"));",
+                  "if (pm.response.code === 200 && body && body.code === \"OK\") { pm.collectionVariables.unset(\"recordId\"); const r=(body.data.items||[]).find(x=>[\"PAPER\",\"RESOURCE\",\"PATENT\"].includes(x.kind)); if(r) pm.collectionVariables.set(\"recordId\",encodeURIComponent(r.id)); }"
+                ]
+              }
+            }
+          ],
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "步骤2 类型和学科分面",
+      "description": "",
+      "item": [
+        {
+          "name": "筛选前",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/knowledge/search?snapshotId={{snapshotId}}&scope={{scope}}&page=1&size=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "knowledge",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "snapshotId",
+                  "value": "{{snapshotId}}"
+                },
+                {
+                  "key": "scope",
+                  "value": "{{scope}}"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "size",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": "target=ALL/PAPER/RESOURCE/PATENT；仅返回科研成果，不混入数据库/工具目录。sort=RELEVANCE/NAME/YEAR。学科是快照冻结的数据库主题。"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP状态为200\", () => pm.response.to.have.status(200));",
+                  "let body; try { body = pm.response.json(); } catch (e) {}",
+                  "pm.test(\"响应为统一JSON封装\", () => { pm.expect(body).to.be.an(\"object\"); [\"code\", \"message\", \"data\", \"timestamp\"].forEach(k => pm.expect(body).to.have.property(k)); });",
+                  "pm.test(\"业务状态OK\", () => pm.expect(body.code).to.eql(\"OK\"));",
+                  "if (pm.response.code === 200 && body && body.code === \"OK\") { pm.collectionVariables.unset(\"recordId\"); const r=(body.data.items||[]).find(x=>[\"PAPER\",\"RESOURCE\",\"PATENT\"].includes(x.kind)); if(r) pm.collectionVariables.set(\"recordId\",encodeURIComponent(r.id)); }"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "仅论文",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/knowledge/search?snapshotId={{snapshotId}}&scope={{scope}}&page=1&size=20&target=PAPER",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "knowledge",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "snapshotId",
+                  "value": "{{snapshotId}}"
+                },
+                {
+                  "key": "scope",
+                  "value": "{{scope}}"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "size",
+                  "value": "20"
+                },
+                {
+                  "key": "target",
+                  "value": "PAPER"
+                }
+              ]
+            },
+            "description": "target=ALL/PAPER/RESOURCE/PATENT；仅返回科研成果，不混入数据库/工具目录。sort=RELEVANCE/NAME/YEAR。学科是快照冻结的数据库主题。"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP状态为200\", () => pm.response.to.have.status(200));",
+                  "let body; try { body = pm.response.json(); } catch (e) {}",
+                  "pm.test(\"响应为统一JSON封装\", () => { pm.expect(body).to.be.an(\"object\"); [\"code\", \"message\", \"data\", \"timestamp\"].forEach(k => pm.expect(body).to.have.property(k)); });",
+                  "pm.test(\"业务状态OK\", () => pm.expect(body.code).to.eql(\"OK\"));",
+                  "if (pm.response.code === 200 && body && body.code === \"OK\") { pm.collectionVariables.unset(\"recordId\"); const r=(body.data.items||[]).find(x=>[\"PAPER\",\"RESOURCE\",\"PATENT\"].includes(x.kind)); if(r) pm.collectionVariables.set(\"recordId\",encodeURIComponent(r.id)); }"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "论文与样本主题",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/knowledge/search?snapshotId={{snapshotId}}&scope={{scope}}&page=1&size=20&target=PAPER&discipline={{discipline}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "knowledge",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "snapshotId",
+                  "value": "{{snapshotId}}"
+                },
+                {
+                  "key": "scope",
+                  "value": "{{scope}}"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "size",
+                  "value": "20"
+                },
+                {
+                  "key": "target",
+                  "value": "PAPER"
+                },
+                {
+                  "key": "discipline",
+                  "value": "{{discipline}}"
+                }
+              ]
+            },
+            "description": "target=ALL/PAPER/RESOURCE/PATENT；仅返回科研成果，不混入数据库/工具目录。sort=RELEVANCE/NAME/YEAR。学科是快照冻结的数据库主题。"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP状态为200\", () => pm.response.to.have.status(200));",
+                  "let body; try { body = pm.response.json(); } catch (e) {}",
+                  "pm.test(\"响应为统一JSON封装\", () => { pm.expect(body).to.be.an(\"object\"); [\"code\", \"message\", \"data\", \"timestamp\"].forEach(k => pm.expect(body).to.have.property(k)); });",
+                  "pm.test(\"业务状态OK\", () => pm.expect(body.code).to.eql(\"OK\"));",
+                  "if (pm.response.code === 200 && body && body.code === \"OK\") { pm.collectionVariables.unset(\"recordId\"); const r=(body.data.items||[]).find(x=>[\"PAPER\",\"RESOURCE\",\"PATENT\"].includes(x.kind)); if(r) pm.collectionVariables.set(\"recordId\",encodeURIComponent(r.id)); }"
+                ]
+              }
+            }
+          ],
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "步骤3 学科导航与排序",
+      "description": "",
+      "item": [
+        {
+          "name": "主题内名称排序",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/knowledge/search?snapshotId={{snapshotId}}&scope={{scope}}&page=1&size=20&discipline={{discipline}}&sort=NAME",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "knowledge",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "snapshotId",
+                  "value": "{{snapshotId}}"
+                },
+                {
+                  "key": "scope",
+                  "value": "{{scope}}"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "size",
+                  "value": "20"
+                },
+                {
+                  "key": "discipline",
+                  "value": "{{discipline}}"
+                },
+                {
+                  "key": "sort",
+                  "value": "NAME"
+                }
+              ]
+            },
+            "description": "target=ALL/PAPER/RESOURCE/PATENT；仅返回科研成果，不混入数据库/工具目录。sort=RELEVANCE/NAME/YEAR。学科是快照冻结的数据库主题。"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP状态为200\", () => pm.response.to.have.status(200));",
+                  "let body; try { body = pm.response.json(); } catch (e) {}",
+                  "pm.test(\"响应为统一JSON封装\", () => { pm.expect(body).to.be.an(\"object\"); [\"code\", \"message\", \"data\", \"timestamp\"].forEach(k => pm.expect(body).to.have.property(k)); });",
+                  "pm.test(\"业务状态OK\", () => pm.expect(body.code).to.eql(\"OK\"));",
+                  "if (pm.response.code === 200 && body && body.code === \"OK\") { pm.collectionVariables.unset(\"recordId\"); const r=(body.data.items||[]).find(x=>[\"PAPER\",\"RESOURCE\",\"PATENT\"].includes(x.kind)); if(r) pm.collectionVariables.set(\"recordId\",encodeURIComponent(r.id)); }"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "主题内年份倒序",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/knowledge/search?snapshotId={{snapshotId}}&scope={{scope}}&page=1&size=20&discipline={{discipline}}&sort=YEAR",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "knowledge",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "snapshotId",
+                  "value": "{{snapshotId}}"
+                },
+                {
+                  "key": "scope",
+                  "value": "{{scope}}"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "size",
+                  "value": "20"
+                },
+                {
+                  "key": "discipline",
+                  "value": "{{discipline}}"
+                },
+                {
+                  "key": "sort",
+                  "value": "YEAR"
+                }
+              ]
+            },
+            "description": "target=ALL/PAPER/RESOURCE/PATENT；仅返回科研成果，不混入数据库/工具目录。sort=RELEVANCE/NAME/YEAR。学科是快照冻结的数据库主题。"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP状态为200\", () => pm.response.to.have.status(200));",
+                  "let body; try { body = pm.response.json(); } catch (e) {}",
+                  "pm.test(\"响应为统一JSON封装\", () => { pm.expect(body).to.be.an(\"object\"); [\"code\", \"message\", \"data\", \"timestamp\"].forEach(k => pm.expect(body).to.have.property(k)); });",
+                  "pm.test(\"业务状态OK\", () => pm.expect(body.code).to.eql(\"OK\"));",
+                  "if (pm.response.code === 200 && body && body.code === \"OK\") { pm.collectionVariables.unset(\"recordId\"); const r=(body.data.items||[]).find(x=>[\"PAPER\",\"RESOURCE\",\"PATENT\"].includes(x.kind)); if(r) pm.collectionVariables.set(\"recordId\",encodeURIComponent(r.id)); }"
+                ]
+              }
+            }
+          ],
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "步骤4 核心实体优先展示",
+      "description": "检查priorityEntities在页面优先展示；基金项目编号级验收尚有缺口。",
+      "item": [
+        {
+          "name": "作者名称输入",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/knowledge/search?snapshotId={{snapshotId}}&scope={{scope}}&page=1&size=20&query={{authorQuery}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "knowledge",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "snapshotId",
+                  "value": "{{snapshotId}}"
+                },
+                {
+                  "key": "scope",
+                  "value": "{{scope}}"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "size",
+                  "value": "20"
+                },
+                {
+                  "key": "query",
+                  "value": "{{authorQuery}}"
+                }
+              ]
+            },
+            "description": "target=ALL/PAPER/RESOURCE/PATENT；仅返回科研成果，不混入数据库/工具目录。sort=RELEVANCE/NAME/YEAR。学科是快照冻结的数据库主题。"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP状态为200\", () => pm.response.to.have.status(200));",
+                  "let body; try { body = pm.response.json(); } catch (e) {}",
+                  "pm.test(\"响应为统一JSON封装\", () => { pm.expect(body).to.be.an(\"object\"); [\"code\", \"message\", \"data\", \"timestamp\"].forEach(k => pm.expect(body).to.have.property(k)); });",
+                  "pm.test(\"业务状态OK\", () => pm.expect(body.code).to.eql(\"OK\"));",
+                  "if (pm.response.code === 200 && body && body.code === \"OK\") { pm.collectionVariables.unset(\"recordId\"); const r=(body.data.items||[]).find(x=>[\"PAPER\",\"RESOURCE\",\"PATENT\"].includes(x.kind)); if(r) pm.collectionVariables.set(\"recordId\",encodeURIComponent(r.id)); }"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "机构名称输入",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/knowledge/search?snapshotId={{snapshotId}}&scope={{scope}}&page=1&size=20&query={{institutionQuery}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "knowledge",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "snapshotId",
+                  "value": "{{snapshotId}}"
+                },
+                {
+                  "key": "scope",
+                  "value": "{{scope}}"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "size",
+                  "value": "20"
+                },
+                {
+                  "key": "query",
+                  "value": "{{institutionQuery}}"
+                }
+              ]
+            },
+            "description": "target=ALL/PAPER/RESOURCE/PATENT；仅返回科研成果，不混入数据库/工具目录。sort=RELEVANCE/NAME/YEAR。学科是快照冻结的数据库主题。"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP状态为200\", () => pm.response.to.have.status(200));",
+                  "let body; try { body = pm.response.json(); } catch (e) {}",
+                  "pm.test(\"响应为统一JSON封装\", () => { pm.expect(body).to.be.an(\"object\"); [\"code\", \"message\", \"data\", \"timestamp\"].forEach(k => pm.expect(body).to.have.property(k)); });",
+                  "pm.test(\"业务状态OK\", () => pm.expect(body.code).to.eql(\"OK\"));",
+                  "if (pm.response.code === 200 && body && body.code === \"OK\") { pm.collectionVariables.unset(\"recordId\"); const r=(body.data.items||[]).find(x=>[\"PAPER\",\"RESOURCE\",\"PATENT\"].includes(x.kind)); if(r) pm.collectionVariables.set(\"recordId\",encodeURIComponent(r.id)); }"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "基金资助方名称输入",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/knowledge/search?snapshotId={{snapshotId}}&scope={{scope}}&page=1&size=20&query={{fundQuery}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "knowledge",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "snapshotId",
+                  "value": "{{snapshotId}}"
+                },
+                {
+                  "key": "scope",
+                  "value": "{{scope}}"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "size",
+                  "value": "20"
+                },
+                {
+                  "key": "query",
+                  "value": "{{fundQuery}}"
+                }
+              ]
+            },
+            "description": "target=ALL/PAPER/RESOURCE/PATENT；仅返回科研成果，不混入数据库/工具目录。sort=RELEVANCE/NAME/YEAR。学科是快照冻结的数据库主题。"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP状态为200\", () => pm.response.to.have.status(200));",
+                  "let body; try { body = pm.response.json(); } catch (e) {}",
+                  "pm.test(\"响应为统一JSON封装\", () => { pm.expect(body).to.be.an(\"object\"); [\"code\", \"message\", \"data\", \"timestamp\"].forEach(k => pm.expect(body).to.have.property(k)); });",
+                  "pm.test(\"业务状态OK\", () => pm.expect(body.code).to.eql(\"OK\"));",
+                  "if (pm.response.code === 200 && body && body.code === \"OK\") { pm.collectionVariables.unset(\"recordId\"); const r=(body.data.items||[]).find(x=>[\"PAPER\",\"RESOURCE\",\"PATENT\"].includes(x.kind)); if(r) pm.collectionVariables.set(\"recordId\",encodeURIComponent(r.id)); }"
+                ]
+              }
+            }
+          ],
+          "response": []
+        }
+      ]
+    }
+  ]
+}
